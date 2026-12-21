@@ -23,10 +23,10 @@ jobs:
       - name: Tests and coverage (at least 90%)
         run: |
           set -o pipefail
-          pytest | tee result.txt
+          pytest | tee "$RUNNER_TEMP/result.txt"
       - name: Show the result on the run page
         if: always()
         run: |
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          tail -n 25 result.txt >> "$GITHUB_STEP_SUMMARY"
+          tail -n 25 "$RUNNER_TEMP/result.txt" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"

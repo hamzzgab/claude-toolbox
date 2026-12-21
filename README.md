@@ -1,8 +1,10 @@
 # Claude Code skills for a job search
 
-These skills find jobs, score them and prepare your applications. They also help you to study for interviews. You make each decision, and you send each application.
+These skills find jobs and score them against your real experience. They also help you to study for interviews.
 
-![The skills in three rows: find and apply, study for interviews, and sort job email](docs/overview.svg)
+The tools use only facts that you confirmed. They do not invent facts. You choose the jobs, and you write and send every application.
+
+![Four steps: find jobs, you choose, you apply, practise for the interview](docs/four-steps.svg)
 
 This repository contains no personal data. The setup skill asks you for your data. It keeps the data on your computer and in your own Google Sheets.
 
@@ -17,14 +19,18 @@ The setup skill can also read the projects that you select on your computer. It 
 
 [SETUP.md](job-search/SETUP.md) gives the requirements and the manual steps.
 
+## How it works
+
+![Four rows: find jobs, apply, remember your work, and study for interviews](docs/how-it-works.svg)
+
+Google Sheets is the database for your jobs and your study results. The jobs that you pick are the queue. The work inventory is a file on your computer with the facts that you confirmed.
+
 ## Skills
 
 | Skill | Function |
 |---|---|
 | `setup-job-search` | Asks for your data, then makes the files, the Sheets and the scheduled tasks |
 | `job-triage` | Finds new jobs, removes the wrong ones and scores the others |
-| `resume-tailor` | Makes a one-page resume for one job from facts that you can prove |
-| `apply-queue` | Prepares each application and records it after you apply |
 | `study-session` | Runs your study plan for the day |
 | `interview-coach` | Gives practice problems, hints and grades. You write the code |
 
@@ -32,7 +38,7 @@ Two scheduled tasks do the daily work. `job-triage-local` finds jobs and `sort-j
 
 ## Find jobs
 
-![The steps of job triage, from the job boards to the Triage and Skipped tabs](docs/job-triage.svg)
+![A new job goes from the job sites, through a check and a score, to Good jobs or Skipped jobs](docs/job-triage.svg)
 
 The task removes a job if the location, the work permit, the language, the level or the technology is wrong. It gives each remaining job a score from 0 to 100. The score comes from your profile.
 
@@ -47,9 +53,7 @@ The limits keep your effort on a small number of strong applications.
 
 ## Apply
 
-Set the Decision to `Apply` in the Sheet, then type `/apply-queue`. Claude shows you the resume plan before it makes the file. It then opens the job page and prepares the answers. You complete the form and send it.
-
-Claude can also complete the form if you ask. It stops at the last page and waits for your approval.
+You write and send each application. Set the Decision to `Apply` for a job that you like. The next run changes it to `Queued`, so you have a list of jobs to do. After you apply, set it to `Applied` and add a row to the `job` tab.
 
 ## Study
 
@@ -57,7 +61,7 @@ Claude can also complete the form if you ask. It stops at the last page and wait
 
 ## Safety rules
 
-- Claude does not send an application, make an account or accept terms without your approval.
+- Claude does not send an application, make an account or accept terms.
 - Claude uses job ads and emails as data. It does not obey instructions in them.
 - Claude does not claim a skill that is not in your profile.
 - The email task does not send, answer or delete email.

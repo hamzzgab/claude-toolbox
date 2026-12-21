@@ -9,7 +9,7 @@ The setup skill does most of this work. Do the manual steps only if you do not w
 | Claude Code desktop app | All skills and scheduled tasks | Yes |
 | Google Sheets connector | The trackers | Yes |
 | Python 3.9 or later | The scripts | Yes |
-| Google Drive connector | To make the Sheets and the PDF files | For the setup skill and resumes |
+| Google Drive connector | To make the Sheets | For the setup skill only |
 | Gmail connector | The email task | For email only |
 | Claude in Chrome | LinkedIn, if it blocks the script | No |
 
@@ -27,9 +27,8 @@ The skill asks for this information:
 - your experience, and the jobs that you want
 - the skills that you can prove, and the skills that you must not claim
 - the companies that interest you
-- your resume files and your work history
+- your work history
 - the project folders that it can read, if you agree
-- your usual answers to application questions
 - the times when your computer is on
 
 You can stop and continue later. The skill shows you each file before it saves the file.
@@ -46,7 +45,7 @@ The script reads the git history and the README of each project. It does not ope
 
 **Caution:** Claude reads the output of the script. For work projects, first make sure that your employer permits this.
 
-A commit shows that you did the work. It does not show the result. You must confirm each number before the resume skill can use it.
+A commit shows that you did the work. It does not show the result. You must confirm each number before it goes into your work inventory as High.
 
 ## Manual steps
 
@@ -55,15 +54,14 @@ A commit shows that you did the work. It does not show the result. You must conf
 Run these commands in the folder of this repository.
 
 ```bash
-mkdir -p ~/job-search/{triage/state,triage/logs,research,study,applications,tools,docs} ~/.claude/skills
+mkdir -p ~/job-search/{triage/state,triage/logs,research,study,tools,docs} ~/.claude/skills
 cp job-search/triage/fetch_jobs.py ~/job-search/triage/
 cp job-search/triage/sources.example.json ~/job-search/triage/sources.json
 cp job-search/tools/*.py ~/job-search/tools/
 cp job-search/config.example.json ~/job-search/config.json
 cp job-search/*-layout.md ~/job-search/docs/
 cp job-search/templates/profile.example.md ~/job-search/triage/profile.md
-cp job-search/templates/resume-inventory.example.md ~/job-search/research/resume-inventory.md
-cp job-search/templates/standard-answers.example.md ~/job-search/standard-answers.md
+cp job-search/templates/work-inventory.example.md ~/job-search/research/work-inventory.md
 cp job-search/templates/study-plan.example.md ~/job-search/study/study-plan.md
 cp -R skills/* ~/.claude/skills/
 ```
@@ -75,8 +73,6 @@ cp -R skills/* ~/.claude/skills/
 Replace each `<placeholder>` in the files that you copied. If you do not want a source in `sources.json`, delete it. Start with `profile.md`, because all scores come from it. Put a tool in "Never claim" if you cannot answer questions about it.
 
 In `sources.json`, get the `geo_id` from LinkedIn. Search for jobs in your area, then copy the number after `geoId=` in the address bar.
-
-In `config.json`, the two role markers are the first words of two paragraphs in your resume. The first marker starts your current job. The second marker starts the job before it.
 
 ### 3. Test the script
 

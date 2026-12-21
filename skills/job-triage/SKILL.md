@@ -43,7 +43,7 @@ For each Skipped row whose Decision (column G) is `Apply`: set it to `Queued` an
 For each Triage row whose Decision (column B) is set:
 - `Apply` → set it to `Queued` (`update_values` on that cell). Add it to the run summary under "Apply queue".
 - `Skip`, `Maybe`, `Queued`, `Applied` → leave as is.
-Do not apply to anything. The apply queue is handled when the user opens Claude and says `/apply-queue` or asks to apply.
+Do not apply to anything. `Queued` rows are the user's list of jobs to apply to. The user applies, then sets the Decision to `Applied`.
 
 ## Step 2: Find new ads
 - **Job boards and LinkedIn**: only after seen.json is written (Step 0.4), run one command and read its output. Never run it in parallel with Step 0. Do not fetch the boards yourself.

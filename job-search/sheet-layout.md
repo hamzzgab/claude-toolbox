@@ -19,7 +19,7 @@ This tab contains the jobs that you must read.
 | G | Score | Number from 0 to 100 |
 | H | Strengths | Three points |
 | I | Gaps / flags | The first point shows how many requirements you meet |
-| J | Resume | The resume to use |
+| J | Resume | The version of your resume to send |
 | K | Channel | How to apply |
 | L | Link | Link |
 | M | Key | Company, title and ID. Claude uses it to find duplicates |
@@ -43,7 +43,7 @@ This tab contains all other jobs.
 
 ## job
 
-This tab contains your applications. `apply-queue` adds a row after you apply.
+This tab contains your applications. Add a row after you apply.
 
 | Column | Name | Contents |
 |---|---|---|

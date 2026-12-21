@@ -15,8 +15,7 @@ People copy these files to their computers. The setup skill does this for them.
 | `job-search/tools/*.py` | `~/job-search/tools/` |
 | `job-search/config.example.json` | `~/job-search/config.json` |
 | `job-search/templates/profile.example.md` | `~/job-search/triage/profile.md` |
-| `job-search/templates/resume-inventory.example.md` | `~/job-search/research/resume-inventory.md` |
-| `job-search/templates/standard-answers.example.md` | `~/job-search/standard-answers.md` |
+| `job-search/templates/work-inventory.example.md` | `~/job-search/research/work-inventory.md` |
 | `job-search/templates/study-plan.example.md` | `~/job-search/study/study-plan.md` |
 | `job-search/*-layout.md` | `~/job-search/docs/` |
 
@@ -25,6 +24,10 @@ People copy these files to their computers. The setup skill does this for them.
 This repository is public. Do not commit the name, email address, employer, city, Sheet ID or resume of a user. Use placeholders such as `<city>` in the example files.
 
 The tests find email addresses, Sheet IDs and home folder paths. They cannot find names, employers or cities. Search for those before you push.
+
+## Scope
+
+This repository finds jobs, sorts job email and helps with study. Do not add tools that write resumes, write application answers or complete application forms.
 
 ## How to make a change
 

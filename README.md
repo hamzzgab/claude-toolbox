@@ -4,7 +4,7 @@ These skills find jobs, score them and prepare your applications. They also help
 
 ![The skills in three rows: find and apply, study for interviews, and sort job email](docs/overview.svg)
 
-This repository contains no personal data. The setup skill asks you for your data and keeps it on your computer.
+This repository contains no personal data. The setup skill asks you for your data. It keeps the data on your computer and in your own Google Sheets.
 
 ## Start
 
@@ -62,4 +62,12 @@ Claude can also complete the form if you ask. It stops at the last page and wait
 
 ## Tests
 
-GitHub runs the tests for each pull request. The tests must pass, and they must cover at least 90% of the Python code. [AGENTS.md](AGENTS.md) tells you how to run them.
+GitHub runs these checks on Linux for each pull request. It runs them again on Linux and macOS after each merge:
+
+- `ruff` finds errors and incorrect style in the Python code.
+- The tests must pass, and they must cover at least 90% of the code.
+- A function can have a maximum of 50 lines.
+- A function can have a maximum CRAP score of 30. Complex code with few tests gets a high score.
+- The commands in the setup guide must work in an empty home folder.
+
+[AGENTS.md](AGENTS.md) tells you how to run the checks.

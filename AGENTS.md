@@ -30,16 +30,22 @@ The tests find email addresses, Sheet IDs and home folder paths. They cannot fin
 
 1. Make a branch. You cannot push to `main`.
 2. Make the change and add a test for it.
-3. Run the tests.
+3. Run the checks.
 4. Open a pull request. The `tests` check must pass before you merge.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/ruff check .
 .venv/bin/pytest
+.venv/bin/python scripts/check_functions.py coverage.json
 ```
 
-The tests do not use the network. The command fails if the coverage is less than 90%.
+The tests do not use the network. `pytest` fails if the coverage is less than 90%, and it writes `coverage.json`.
+
+`check_functions.py` fails if a function has more than 50 lines or a CRAP score of more than 30. If a function fails, divide it or add tests. Do not increase the limits.
+
+The scripts must work with Python 3.9.
 
 ## Job triage
 

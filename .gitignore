@@ -8,3 +8,5 @@ sources.json
 .coverage
 .pytest_cache/
 .venv/
+coverage.json
+.ruff_cache/

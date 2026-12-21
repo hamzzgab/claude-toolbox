@@ -16,6 +16,7 @@ The current role's section starts at the paragraph whose text begins with config
 "current_role_marker" and ends at the paragraph that begins with "previous_role_marker". Both are in
 ~/job-search/config.json. Standard library only. The base file is never changed.
 """
+import argparse
 import html
 import json
 import os
@@ -24,89 +25,89 @@ import sys
 import zipfile
 from pathlib import Path
 
+PARAGRAPH = re.compile(r"<w:p[ >].*?</w:p>", re.S)
+TEXT = re.compile(r"<w:t[^>]*>([^<]*)</w:t>")
+DOCUMENT, RELS = "word/document.xml", "word/_rels/document.xml.rels"
 
-def main():
-    args = sys.argv[1:]
-    cfg_path = Path("~/job-search/config.json").expanduser()
-    if "--config" in args:
-        i = args.index("--config")
-        cfg_path = Path(args[i + 1]).expanduser()
-        del args[i:i + 2]
-    base, out, specf = args[:3]
-    cfg = json.loads(cfg_path.read_text())
-    spec = json.loads(Path(specf).read_text())
-    start_marker, end_marker = cfg["current_role_marker"], cfg["previous_role_marker"]
 
-    z = zipfile.ZipFile(base)
-    x = z.read("word/document.xml").decode()
-    spans = [m.span() for m in re.finditer(r"<w:p[ >].*?</w:p>", x, re.S)]
-    paras = [x[a:b] for a, b in spans]
+def text(p):
+    return "".join(TEXT.findall(p))
 
-    def text(p):
-        return "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", p))
 
-    def set_text(p, t):
-        first = [True]
+def set_text(p, new):
+    """Put the new text in the first run, which keeps its style, and empty the other runs."""
+    parts = iter([html.escape(new, quote=False)])
+    return TEXT.sub(lambda _: f'<w:t xml:space="preserve">{next(parts, "")}</w:t>', p)
 
-        def repl(_):
-            if first[0]:
-                first[0] = False
-                return '<w:t xml:space="preserve">' + html.escape(t, quote=False) + "</w:t>"
-            return '<w:t xml:space="preserve"></w:t>'
 
-        return re.sub(r"<w:t[^>]*>[^<]*</w:t>", repl, p)
+def find(paras, start):
+    """Index of the first paragraph that starts with this text, or None."""
+    return next((i for i, p in enumerate(paras) if text(p).startswith(start)), None)
 
-    starts = [i for i, p in enumerate(paras) if text(p).startswith(start_marker)]
-    ends = [i for i, p in enumerate(paras) if text(p).startswith(end_marker)]
-    if not starts or not ends:
+
+def replace_bullets(paras, new, start_marker, end_marker):
+    start, end = find(paras, start_marker), find(paras, end_marker)
+    if start is None or end is None:
         sys.exit(f"Could not find the role markers {start_marker!r} / {end_marker!r} in the base resume")
-    s, e = starts[0], ends[0]
-    bullets = [i for i in range(s, e) if "<w:numPr>" in paras[i] and text(paras[i])]
-    new = spec["bullets"]
+    bullets = [i for i in range(start, end) if "<w:numPr>" in paras[i] and text(paras[i])]
     if len(new) > len(bullets):
         sys.exit(f"The base has {len(bullets)} bullets under the current role; the spec has {len(new)}")
-    keep = bullets[:len(new) - 1] + [bullets[-1]]
-    out_paras = list(paras)
-    for i, t in zip(keep, new):
-        out_paras[i] = set_text(paras[i], t)
+    keep = [*bullets[:len(new) - 1], bullets[-1]]
+    out = list(paras)
     for i in bullets:
-        if i not in keep:
-            out_paras[i] = ""
-    for item in spec.get("replace", []):
-        hits = [i for i, p in enumerate(paras) if text(p).startswith(item["starts_with"])]
-        if not hits:
+        out[i] = ""
+    for i, bullet in zip(keep, new):
+        out[i] = set_text(paras[i], bullet)
+    return out
+
+
+def replace_paragraphs(paras, items):
+    out = list(paras)
+    for item in items:
+        i = find(paras, item["starts_with"])
+        if i is None:
             sys.exit(f"No paragraph starts with {item['starts_with']!r}")
-        out_paras[hits[0]] = set_text(paras[hits[0]], item["text"])
+        out[i] = set_text(paras[i], item["text"])
+    return out
 
-    res, last = [], 0
-    for (a, b), p in zip(spans, out_paras):
-        res.append(x[last:a])
-        res.append(p)
-        last = b
-    res.append(x[last:])
-    x = "".join(res)
 
-    rels = z.read("word/_rels/document.xml.rels").decode()
-    link = spec.get("link")
-    if link:
-        old = f'Target="{link["from"]}"'
-        if rels.count(old) != 1:
-            sys.exit(f"Expected exactly one hyperlink with {old}, found {rels.count(old)}")
-        rels = rels.replace(old, f'Target="{link["to"]}"')
+def retag_link(rels, link):
+    old = f'Target="{link["from"]}"'
+    if rels.count(old) != 1:
+        sys.exit(f"Expected exactly one hyperlink with {old}, found {rels.count(old)}")
+    return rels.replace(old, f'Target="{link["to"]}"')
 
-    tmp = out + ".tmp"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as o:
-        for it in z.infolist():
-            if it.filename == "word/document.xml":
-                o.writestr(it, x.encode())
-            elif it.filename == "word/_rels/document.xml.rels":
-                o.writestr(it, rels.encode())
-            else:
-                o.writestr(it, z.read(it.filename))
+
+def build(base, out, spec, cfg):
+    with zipfile.ZipFile(base) as z:
+        files = [(info, z.read(info)) for info in z.infolist()]
+    content = {info.filename: data for info, data in files}
+    doc = content[DOCUMENT].decode()
+    paras = replace_paragraphs(PARAGRAPH.findall(doc), spec.get("replace", []))
+    paras = replace_bullets(paras, spec["bullets"], cfg["current_role_marker"], cfg["previous_role_marker"])
+    remaining = iter(paras)
+    content[DOCUMENT] = PARAGRAPH.sub(lambda _: next(remaining), doc).encode()
+    if spec.get("link"):
+        content[RELS] = retag_link(content[RELS].decode(), spec["link"]).encode()
+
+    tmp = f"{out}.tmp"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, _ in files:
+            z.writestr(info, content[info.filename])
     os.replace(tmp, out)
-    for p in re.findall(r"<w:p[ >].*?</w:p>", x, re.S):
-        if text(p):
-            print("-", text(p)[:100])
+    return [text(p) for p in paras if text(p)]
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Build a tailored resume docx from a base resume.")
+    ap.add_argument("base", type=Path)
+    ap.add_argument("out", type=Path)
+    ap.add_argument("spec", type=Path)
+    ap.add_argument("--config", type=Path, default=Path("~/job-search/config.json"))
+    a = ap.parse_args()
+    cfg = json.loads(a.config.expanduser().read_text())
+    for line in build(a.base, a.out, json.loads(a.spec.read_text()), cfg):
+        print("-", line[:100])
 
 
 if __name__ == "__main__":

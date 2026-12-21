@@ -17,7 +17,7 @@ Ask one group of questions at a time. Use `AskUserQuestion` for choices and plai
    - **Email**: sort application emails in Gmail.
    - **Study** (optional): daily interview practice with a tracker.
 3. Check what is available, with `ToolSearch`: the Google Sheets tools (`get_values`), Google Drive (`create_file`), Gmail (`create_label`), and Claude in Chrome. For each missing connector the chosen parts need, tell the user to enable it in Claude's connector settings, and skip that part until they do. Check `python3 --version` (3.9 or newer).
-4. Find the cloned repository (the current folder, or ask for its path). Create `~/job-search/` with `triage/state`, `triage/logs`, `research`, `study`, `applications`, `tools` and `docs`. Copy the repository's `job-search/triage/fetch_jobs.py`, `job-search/tools/build_resume.py` and the layout docs into them (`sheet-layout.md`, and `study-tracker-layout.md` if Study is chosen). Copy every skill folder under `skills/` into `~/.claude/skills/`, skipping any that already exist unless the user agrees.
+4. Find the cloned repository (the current folder, or ask for its path). Create `~/job-search/` with `triage/state`, `triage/logs`, `research`, `study`, `applications`, `tools` and `docs`. Copy the repository's `job-search/triage/fetch_jobs.py` and `job-search/tools/build_resume.py` into `triage` and `tools`. Copy `job-search/sheet-layout.md` into `docs` (and `job-search/study-tracker-layout.md` if Study is chosen). Copy every skill folder under `skills/` into `~/.claude/skills/`, skipping any that already exist unless the user agrees.
 
 ## Step 1: About you (config.json and profile.md)
 Ask, in groups:
@@ -44,7 +44,7 @@ Ask for the companies they want to watch (any size). For each one, find its job 
 - `location_keep`: lowercase words an ad's location must contain.
 - `linkedin`: queries (default: their target titles), `location`, and `geo_id`. Find the geoId by searching LinkedIn jobs in their area and reading `geoId=` from the address bar.
 - `title_keep` and `title_drop`: start from the example, then show the lists and let them edit.
-- `amazon.url` and `workday_search_text`: only if they use those sources.
+- `amazon.url` and `workday_search_text`: only if they use those sources. To turn a source off, remove its key (`greenhouse`, `lever`, `ashby`, `amazon`, `workday` or `linkedin`).
 Write `~/job-search/triage/sources.json`. Test it: write `{"keys": []}` to `~/job-search/triage/state/seen.json` (the script stops without a fresh one), then run `python3 ~/job-search/triage/fetch_jobs.py --days 7 --seen ~/job-search/triage/state/seen.json --out ~/job-search/triage/state/test.json` and report the per-source status. Fix any failing source or remove it.
 
 ## Step 4: Resume and work history (Apply part)

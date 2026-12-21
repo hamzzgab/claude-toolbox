@@ -1,5 +1,6 @@
 """Tests for fetch_jobs.py. No test uses the network: every HTTP call is replaced."""
 import datetime as dt
+import http.client
 import io
 import json
 import os
@@ -81,6 +82,12 @@ def test_http_gives_up_on_bad_json(monkeypatch):
     replies(monkeypatch, b"<html>", b"<html>")
     with pytest.raises(RuntimeError, match="JSONDecodeError"):
         fj.http("https://example.com", tries=2)
+
+
+def test_http_retries_a_download_that_was_cut_off(monkeypatch):
+    calls = replies(monkeypatch, http.client.IncompleteRead(b"{"), b'{"ok": 1}')
+    assert fj.http("https://example.com") == {"ok": 1}
+    assert len(calls) == 2
 
 
 def test_http_posts_json(monkeypatch):
@@ -422,6 +429,16 @@ def test_main_names_failed_sources_and_retries_workday(monkeypatch, tmp_path, cf
     assert s["failed_sources"] == ["amazon", "linkedin", "workday:globex"]
     assert s["sources"]["workday:acme"] == "ok 0 (on retry)"
     assert tries == {"acme": 2, "globex": 2, "initech": 1}
+
+
+def test_main_works_with_one_source_only(monkeypatch, tmp_path, cfg):
+    """A source that is not in sources.json is off. It is not a failure."""
+    only = {k: cfg[k] for k in ("title_keep", "title_drop", "location_keep", "greenhouse")}
+    monkeypatch.setattr(fj, "greenhouse", lambda s, n, c: [])
+    out = tmp_path / "out.json"
+    run(monkeypatch, tmp_path, only, "--seen", seen_file(tmp_path), "--out", out)
+    s = json.loads(out.read_text())["summary"]
+    assert s["sources"] == {"greenhouse:acme": "ok 0"} and s["failed_sources"] == []
 
 
 def test_main_reports_a_browser_problem(monkeypatch, tmp_path, cfg):

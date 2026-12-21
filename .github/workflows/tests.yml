@@ -8,25 +8,59 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  tests:
-    runs-on: ubuntu-latest
+  check:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Python 3.9 needs the older Linux image. The Mac check runs only after a merge,
+        # because a pull request can wait a long time for a free Mac on GitHub.
+        include: >-
+          ${{ fromJSON(github.event_name == 'push'
+          && '[{"os": "ubuntu-24.04", "python": "3.9"}, {"os": "ubuntu-latest", "python": "3.13"}, {"os": "macos-latest", "python": "3.13"}]'
+          || '[{"os": "ubuntu-24.04", "python": "3.9"}, {"os": "ubuntu-latest", "python": "3.13"}]') }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
-      - name: Tests and coverage (at least 90%)
+      - id: install
+        run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check --output-format=github .
+      - name: Tests, clean install and coverage (at least 90%)
+        if: always() && steps.install.outcome == 'success'
+        run: pytest | tee "$RUNNER_TEMP/result.txt"
+      - name: Function length (50 lines) and CRAP score (30)
+        if: always() && steps.install.outcome == 'success'
+        run: python scripts/check_functions.py coverage.json | tee "$RUNNER_TEMP/functions.txt"
+      - name: Show the results on the run page
+        if: always() && steps.install.outcome == 'success'
         run: |
-          set -o pipefail
-          pytest | tee "$RUNNER_TEMP/result.txt"
-      - name: Show the result on the run page
-        if: always()
-        run: |
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          tail -n 25 "$RUNNER_TEMP/result.txt" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '```'
+            tail -n 15 "$RUNNER_TEMP/result.txt"
+            echo
+            cat "$RUNNER_TEMP/functions.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The branch protection of main requires this job. It fails if any machine above did not pass.
+  tests:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.check.result }}" = success

@@ -1,0 +1,6 @@
+{
+  "name": "spend",
+  "version": "0.1.0",
+  "description": "Shows where your Claude Code tokens go, from the transcripts on this computer",
+  "types": "./types/index.d.ts"
+}

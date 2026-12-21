@@ -18,6 +18,7 @@ People copy these files to their computers. The setup skill does this for them.
 | `job-search/templates/work-inventory.example.md` | `~/job-search/research/work-inventory.md` |
 | `job-search/templates/study-plan.example.md` | `~/job-search/study/study-plan.md` |
 | `job-search/*-layout.md` | `~/job-search/docs/` |
+| `mods/spend/` | `~/.claude/skills/spend/` |
 
 ## Personal data
 
@@ -27,7 +28,7 @@ The tests find email addresses, Sheet IDs and home folder paths. They cannot fin
 
 ## Scope
 
-This repository finds jobs, sorts job email and helps with study. Do not add tools that write resumes, write application answers or complete application forms.
+This repository finds jobs, sorts job email and helps with study. The `mods` folder has general Claude Code tools. Do not add tools that write resumes, write application answers or complete application forms.
 
 ## How to make a change
 

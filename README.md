@@ -59,6 +59,10 @@ You write and send each application. Set the Decision to `Apply` for a job that 
 
 `/study-session` reads your plan and starts with the reviews that are due. `interview-coach` runs each part. Your results go into the Study Tracker Sheet and set the date of the next review.
 
+## Other tools
+
+[`/spend`](mods/spend/README.md) shows where your Claude Code tokens go, by project, model, tool and skill. It is not part of the job search, and you can install it alone.
+
 ## Safety rules
 
 - Claude does not send an application, make an account or accept terms.

@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, python: "3.9"}
+          - {os: ubuntu-24.04, python: "3.9"}  # the newest image does not have 3.9
           - {os: ubuntu-latest, python: "3.13"}
           - {os: macos-latest, python: "3.13"}
     runs-on: ${{ matrix.os }}
@@ -34,17 +34,18 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+      - id: install
+        run: pip install -r requirements-dev.txt
       - name: Lint (ruff)
         run: ruff check --output-format=github .
       - name: Tests, clean install and coverage (at least 90%)
-        if: always()
+        if: always() && steps.install.outcome == 'success'
         run: pytest | tee "$RUNNER_TEMP/result.txt"
       - name: Function length (50 lines) and CRAP score (30)
-        if: always()
+        if: always() && steps.install.outcome == 'success'
         run: python scripts/check_functions.py coverage.json | tee "$RUNNER_TEMP/functions.txt"
       - name: Show the results on the run page
-        if: always()
+        if: always() && steps.install.outcome == 'success'
         run: |
           {
             echo '```'

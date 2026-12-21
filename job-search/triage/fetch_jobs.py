@@ -23,6 +23,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import quote
 
@@ -50,7 +51,8 @@ def http(url, data=None, timeout=20, tries=3):
             if e.code not in (429, 500, 502, 503, 504):
                 break
             time.sleep(4 * (attempt + 1))
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ConnectionError) as e:
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ConnectionError,
+                HTTPException) as e:  # HTTPException: the download was cut off
             last = type(e).__name__
             time.sleep(2 * (attempt + 1))
     raise RuntimeError(last or "failed")
@@ -446,8 +448,8 @@ def board_tasks(cfg, use, seen, days):
     tasks = []
     for kind, fn in (("greenhouse", greenhouse), ("lever", lever), ("ashby", ashby)):
         if kind in use:
-            tasks += [(f"{kind}:{s}", fn, (s, n, cfg)) for s, n in cfg[kind].items()]
-    if "amazon" in use:
+            tasks += [(f"{kind}:{s}", fn, (s, n, cfg)) for s, n in cfg.get(kind, {}).items()]
+    if "amazon" in use and cfg.get("amazon"):
         tasks.append(("amazon", amazon, (cfg,)))
     if "linkedin" in use and cfg.get("linkedin"):
         tasks.append(("linkedin", linkedin, (cfg, seen, days)))
@@ -475,7 +477,7 @@ def fetch_all(cfg, use, seen, days):
     status, found = {}, []
     with cf.ThreadPoolExecutor(max_workers=12) as ex:
         futs = {ex.submit(fn, *args): name for name, fn, args in board_tasks(cfg, use, seen, days)}
-        failed = fetch_workday(cfg["workday"] if "workday" in use else [], cfg, days, status, found, pause=3)
+        failed = fetch_workday(cfg.get("workday", []) if "workday" in use else [], cfg, days, status, found, pause=3)
         for f in cf.as_completed(futs):
             name = futs[f]
             try:

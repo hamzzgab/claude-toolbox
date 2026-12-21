@@ -7,7 +7,7 @@
 - Previous jobs: <title, employer, dates>.
 - Total experience: <number> years.
 - Education: <degree, subject, year>.
-- Work permit: <country, type, end date>. Sponsorship: <yes or no>.
+- Permission to work: <citizen, or the permit type and end date>, in <country>. Sponsorship: <yes or no>.
 - Location: <city>. <On-site, hybrid or remote>. Relocation: <yes or no>.
 - Languages: <languages that you can work in>.
 - Notice period: <number of weeks>.

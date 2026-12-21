@@ -57,7 +57,7 @@ cp -R skills/* ~/.claude/skills/
 
 ### 2. Complete your files
 
-Replace each `<placeholder>` in the files that you copied. Start with `profile.md`, because all scores come from it. Put a tool in "Never claim" if you cannot answer questions about it.
+Replace each `<placeholder>` in the files that you copied. If you do not want a source in `sources.json`, delete it. Start with `profile.md`, because all scores come from it. Put a tool in "Never claim" if you cannot answer questions about it.
 
 In `sources.json`, get the `geo_id` from LinkedIn. Search for jobs in your area, then copy the number after `geoId=` in the address bar.
 

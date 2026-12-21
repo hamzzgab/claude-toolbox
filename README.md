@@ -4,7 +4,7 @@ These skills find jobs, score them and prepare your applications. They also help
 
 ![The skills in three rows: find and apply, study for interviews, and sort job email](docs/overview.svg)
 
-This repository contains no personal data. The setup skill asks you for your data and keeps it on your computer.
+This repository contains no personal data. The setup skill asks you for your data. It keeps the data on your computer and in your own Google Sheets.
 
 ## Start
 

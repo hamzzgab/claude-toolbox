@@ -1,12 +1,5 @@
 {
   "application_tracker_sheet_id": "<ID from the Application Tracker address>",
   "study_tracker_sheet_id": "<ID from the Study Tracker address, or empty>",
-  "timezone": "<for example Europe/London>",
-  "name": "<your name on the resume>",
-  "resume_pdf_name": "<First-Last>-Resume.pdf",
-  "resumes": [{"name": "Main", "path": "<full path of your base resume .docx>"}],
-  "current_role_marker": "<first words of the paragraph that starts your current job>",
-  "previous_role_marker": "<first words of the paragraph that starts the job before it>",
-  "work_authorization_line": "<for example: Citizen, no sponsorship required>",
-  "portfolio_url": ""
+  "timezone": "<for example Europe/London>"
 }

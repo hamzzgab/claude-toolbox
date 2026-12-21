@@ -60,7 +60,7 @@ The user means this when they say "gamify". See `references/quiz-bank.md` for qu
 ### Story: behavioural rehearsal
 - Read the `Stories` tab, and `~/job-search/study/stories/*.md` if it exists. The `Do not claim` column says what not to claim.
 - Ask the question the way an interviewer would ("Tell me about a time you..."), let the user answer out loud or in chat, then ask 2 follow-ups that probe ownership and numbers.
-- Check every number and every "I did" against `~/job-search/research/resume-inventory.md` (and `records-check.md` if it exists). Flag anything the records do not support, including credit that belongs to someone else, and suggest the strongest true version.
+- Check every number and every "I did" against `~/job-search/research/work-inventory.md` (and `records-check.md` if it exists). Flag anything the records do not support, including credit that belongs to someone else, and suggest the strongest true version.
 - Grade on STAR structure, a clear "I", a number with a source, and under 2 minutes. Log it as Problem "Behavioural question".
 
 ### Grade: at the end of each part

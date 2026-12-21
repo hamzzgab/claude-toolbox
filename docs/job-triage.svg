@@ -28,12 +28,12 @@
 <text x="652.5" y="385" font-size="23" fill="#8a4a12" font-weight="700" text-anchor="middle">Step 2: score</text>
 <text x="652.5" y="414" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Is it a good match?</text>
 <text x="652.5" y="438" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">0 to 100</text>
-<path id="p19" d="M230 315H279" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
-<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p19"/></animateMotion></circle>
-<path id="p20" d="M490 315H517V225H539" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
-<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.8s" begin="0.0s" repeatCount="indefinite"><mpath href="#p20"/></animateMotion></circle>
-<path id="p21" d="M652 290V334" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
-<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p21"/></animateMotion></circle>
+<path id="p15" d="M230 315H279" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p15"/></animateMotion></circle>
+<path id="p16" d="M490 315H517V225H539" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.8s" begin="0.0s" repeatCount="indefinite"><mpath href="#p16"/></animateMotion></circle>
+<path id="p17" d="M652 290V334" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p17"/></animateMotion></circle>
 <rect x="659" y="306" width="38.400000000000006" height="19" rx="4" fill="none"/><text x="664" y="320" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="start">yes</text>
 <path d="M955 150V280A112.5 15 0 0 0 1180 280V150" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/><ellipse cx="1067.5" cy="150" rx="112.5" ry="15" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/>
 <text x="1067.5" y="195" font-size="23" fill="#1f5c39" font-weight="700" text-anchor="middle">Skipped jobs</text>
@@ -41,14 +41,14 @@
 <path d="M955 340V470A112.5 15 0 0 0 1180 470V340" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/><ellipse cx="1067.5" cy="340" rx="112.5" ry="15" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/>
 <text x="1067.5" y="385" font-size="23" fill="#1f5c39" font-weight="700" text-anchor="middle">Good jobs</text>
 <text x="1067.5" y="414" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">for you to read</text>
-<path id="p22" d="M760 225H949" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
-<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p22"/></animateMotion></circle>
+<path id="p18" d="M760 225H949" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p18"/></animateMotion></circle>
 <rect x="837.2" y="198" width="29.6" height="19" rx="4" fill="none"/><text x="852" y="212" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="middle">no</text>
-<path id="p23" d="M760 405H949" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
-<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p23"/></animateMotion></circle>
+<path id="p19" d="M760 405H949" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p19"/></animateMotion></circle>
 <rect x="802.0" y="378" width="100.0" height="19" rx="4" fill="none"/><text x="852" y="392" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="middle">high score</text>
-<path id="p24" d="M725 340V315H855V255H949" fill="none" stroke="#9aa4af" stroke-width="2.5" marker-end="url(#a)"/>
-<circle r="5.5" fill="#9aa4af" class="dot"><animateMotion dur="3s" begin="0.0s" repeatCount="indefinite"><mpath href="#p24"/></animateMotion></circle>
+<path id="p20" d="M725 340V315H855V255H949" fill="none" stroke="#9aa4af" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#9aa4af" class="dot"><animateMotion dur="3s" begin="0.0s" repeatCount="indefinite"><mpath href="#p20"/></animateMotion></circle>
 <rect x="861" y="295" width="91.2" height="19" rx="4" fill="none"/><text x="866" y="309" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="start">low score</text>
 <text x="40" y="520" font-size="18" fill="#54318a" font-weight="700" text-anchor="start">Lock:</text>
 <text x="96" y="520" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="start">two runs can work at the same time, but only one can save. This stops duplicates.</text>

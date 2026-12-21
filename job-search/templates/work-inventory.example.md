@@ -1,6 +1,6 @@
 # Work inventory
 
-The resume skill gets all facts from this file. It uses a number only if the confidence is High.
+This file is the database of your real work. `interview-coach` compares your stories with it. Use a number in an interview only if the confidence is High.
 
 | Confidence | Meaning |
 |---|---|
@@ -17,12 +17,10 @@ Write facts here that were wrong in an earlier version. These corrections replac
 |---|---|---|---|---|---|---|---|---|
 | 1 | <general name> | <problem> | <your own work> | <tools> | <before and after> | <source> | <work that is not yours> | <High, Medium, Self-reported or None> |
 
-## B) Resume bullets
-Use a maximum of 25 words in each bullet. Do not use internal names.
+## B) Short summary
+Write one sentence for each project in your own words. Do not use internal names.
 
-**1. <Project>**
-- Version A: <what you did, why, and the result>
-- Version B: <the same project for a different type of job>
+1. <Project>: <what you did, why, and the result>
 
 ## C) Do not claim
 - <A tool, a result or work that is not yours>

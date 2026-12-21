@@ -31,15 +31,14 @@ def test_every_skill_is_installed(home):
 
 
 @pytest.mark.parametrize("file", [
-    "config.json", "standard-answers.md", "triage/profile.md", "triage/sources.json", "research/resume-inventory.md",
-    "study/study-plan.md", "docs/sheet-layout.md", "docs/study-tracker-layout.md", "tools/build_resume.py",
-    "tools/read_projects.py"])
+    "config.json", "triage/profile.md", "triage/sources.json", "research/work-inventory.md",
+    "study/study-plan.md", "docs/sheet-layout.md", "docs/study-tracker-layout.md", "tools/read_projects.py"])
 def test_every_file_is_in_its_place(home, file):
     assert (home / "job-search" / file).is_file()
 
 
 def test_the_installed_scripts_start(home):
-    for script in ("triage/fetch_jobs.py", "tools/build_resume.py", "tools/read_projects.py"):
+    for script in ("triage/fetch_jobs.py", "tools/read_projects.py"):
         result = run(home, script, "--help")
         assert result.returncode == 0, result.stderr
 

@@ -1,29 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1020" width="1200" height="1020" font-family="Helvetica Neue, Arial, sans-serif" fill="#1b1f24" role="img" aria-label="How job triage works">
-<title>How job triage works</title>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5360"/></marker></defs>
-<style>
-.flow{stroke:#4a5360;stroke-width:3;fill:none;stroke-dasharray:10 8;animation:flow 1.1s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-18}}
-.pop{animation:pop .7s ease-out both}
-@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.pulse{animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.flow,.pop,.pulse{animation:none}}
-</style>
-<rect width="1200" height="1020" fill="#f6f7f9"/>
-<text x="50" y="66" font-size="36" font-weight="700">How job triage works</text>
-<text x="50" y="104" font-size="22" fill="#57606a">One scheduled run reads the boards, scores every ad against your profile, and writes to your Sheet.</text>
-<g class="pop" style="animation-delay:0s"><rect x="50" y="140" width="520" height="130" rx="12" fill="#ffffff" stroke="#c4cbd3" stroke-width="3"/><text x="72" y="182" font-size="27" font-weight="700" fill="#1b1f24">Job boards</text><text x="72" y="220" font-size="23">Greenhouse, Lever, Ashby, Amazon, Workday</text></g>
-<g class="pop" style="animation-delay:0.1s"><rect x="630" y="140" width="520" height="130" rx="12" fill="#ffffff" stroke="#c4cbd3" stroke-width="3"/><text x="652" y="182" font-size="27" font-weight="700" fill="#1b1f24">LinkedIn</text><text x="652" y="220" font-size="23">Public search first; your Chrome if blocked</text></g>
-<path d="M310 270V325" class="flow" style="animation-delay:0s" marker-end="url(#a)"/>
-<path d="M890 270V325" class="flow" style="animation-delay:0.2s" marker-end="url(#a)"/>
-<g class="pop" style="animation-delay:0.25s"><rect x="50" y="330" width="1100" height="130" rx="12" fill="#e6f0fb" stroke="#2f6fb3" stroke-width="3"/><text x="72" y="372" font-size="27" font-weight="700" fill="#1d4f86">fetch_jobs.py (no model)</text><text x="72" y="410" font-size="23">Keeps new ads in your places and titles. Drops anything already in the Sheet.</text></g>
-<path d="M600 460V515" class="flow" style="animation-delay:0.1s" marker-end="url(#a)"/>
-<g class="pop" style="animation-delay:0.4s"><rect x="50" y="520" width="1100" height="150" rx="12" fill="#fdf0e3" stroke="#c0712a" stroke-width="3"/><text x="72" y="562" font-size="27" font-weight="700" fill="#8a4a12">Claude: rule out, then score</text><text x="72" y="600" font-size="23">1. Rule out: wrong place, not eligible, too senior, tech you have not used</text><text x="72" y="632" font-size="23">2. Score 0 to 100, count the must-haves you meet. All from your profile.md</text></g>
-<path d="M600 670V725" class="flow" style="animation-delay:0.2s" marker-end="url(#a)"/>
-<g class="pop" style="animation-delay:0.55s"><rect x="50" y="730" width="1100" height="100" rx="12" fill="#ffffff" stroke="#c4cbd3" stroke-width="3"/><text x="72" y="772" font-size="27" font-weight="700" fill="#1b1f24">Write lock (the Runs tab)</text><text x="72" y="810" font-size="23">One run writes at a time. A crashed run frees the lock after 10 minutes.</text></g>
-<path d="M310 830V885" class="flow" style="animation-delay:0s" marker-end="url(#a)"/>
-<path d="M890 830V885" class="flow" style="animation-delay:0.15s" marker-end="url(#a)"/>
-<g class="pop" style="animation-delay:0.7s"><rect x="50" y="890" width="520" height="110" rx="12" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="3"/><text x="72" y="932" font-size="27" font-weight="700" fill="#1f5c39">Triage</text><text x="72" y="970" font-size="23">Apply, Stretch, Maybe: read these</text></g>
-<g class="pop" style="animation-delay:0.8s"><rect x="630" y="890" width="520" height="110" rx="12" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="3"/><text x="652" y="932" font-size="27" font-weight="700" fill="#1f5c39">Skipped</text><text x="652" y="970" font-size="23">Everything else, with the reason</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 600" width="1220" height="600" font-family="Helvetica Neue, Arial, sans-serif" role="img" aria-label="How a job gets to your tracker">
+<title>How a job gets to your tracker</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5360"/></marker></defs>
+<style>.job{animation:j 2.4s ease-in-out infinite}@keyframes j{0%,100%{fill:#fff}40%{fill:#cdb6ee}}@media (prefers-reduced-motion:reduce){.dot{display:none}.job{animation:none}}</style>
+<rect width="1220" height="600" fill="#f6f7f9"/>
+<text x="40" y="56" font-size="36" fill="#1b1f24" font-weight="700" text-anchor="start">How a job gets to your tracker</text>
+<text x="40" y="92" font-size="21" fill="#57606a" font-weight="400" text-anchor="start">The system checks each new job in two steps.</text>
+<rect x="40" y="165" width="190" height="300" rx="10" fill="#ffffff" stroke="#8b95a1" stroke-width="2.5"/>
+<text x="135.0" y="227" font-size="23" fill="#1b1f24" font-weight="700" text-anchor="middle">Job sites</text>
+<text x="135.0" y="256" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">LinkedIn</text>
+<text x="135.0" y="280" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Greenhouse</text>
+<text x="135.0" y="304" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Lever</text>
+<text x="135.0" y="328" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Ashby</text>
+<text x="135.0" y="352" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Amazon</text>
+<text x="135.0" y="376" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Workday</text>
+<rect x="285" y="240" width="205" height="150" rx="10" fill="#e6f0fb" stroke="#2f6fb3" stroke-width="2.5"/>
+<text x="387.5" y="282" font-size="23" fill="#1d4f86" font-weight="700" text-anchor="middle">Job finder</text>
+<text x="387.5" y="311" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">collects new jobs</text>
+<text x="387.5" y="335" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">and skips jobs that</text>
+<text x="387.5" y="359" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">you saw before</text>
+<rect x="327" y="206" width="121.39999999999999" height="28" rx="14" fill="#2f6fb3"/><circle cx="343" cy="220" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M343 215.5V220H347" stroke="#fff" stroke-width="2" fill="none"/><text x="358" y="226" font-size="16.5" fill="#fff" font-weight="700" text-anchor="start">every day</text>
+
+<rect x="545" y="160" width="215" height="130" rx="10" fill="#fdf0e3" stroke="#c0712a" stroke-width="2.5"/>
+<text x="652.5" y="205" font-size="23" fill="#8a4a12" font-weight="700" text-anchor="middle">Step 1: check</text>
+<text x="652.5" y="234" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Can you do this job?</text>
+<text x="652.5" y="258" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">place, permit, level</text>
+<rect x="545" y="340" width="215" height="130" rx="10" fill="#fdf0e3" stroke="#c0712a" stroke-width="2.5"/>
+<text x="652.5" y="385" font-size="23" fill="#8a4a12" font-weight="700" text-anchor="middle">Step 2: score</text>
+<text x="652.5" y="414" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">Is it a good match?</text>
+<text x="652.5" y="438" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">0 to 100</text>
+<path id="p19" d="M230 315H279" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p19"/></animateMotion></circle>
+<path id="p20" d="M490 315H517V225H539" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.8s" begin="0.0s" repeatCount="indefinite"><mpath href="#p20"/></animateMotion></circle>
+<path id="p21" d="M652 290V334" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="1.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p21"/></animateMotion></circle>
+<rect x="659" y="306" width="38.400000000000006" height="19" rx="4" fill="none"/><text x="664" y="320" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="start">yes</text>
+<path d="M955 150V280A112.5 15 0 0 0 1180 280V150" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/><ellipse cx="1067.5" cy="150" rx="112.5" ry="15" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/>
+<text x="1067.5" y="195" font-size="23" fill="#1f5c39" font-weight="700" text-anchor="middle">Skipped jobs</text>
+<text x="1067.5" y="224" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">with the reason</text>
+<path d="M955 340V470A112.5 15 0 0 0 1180 470V340" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/><ellipse cx="1067.5" cy="340" rx="112.5" ry="15" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2.5"/>
+<text x="1067.5" y="385" font-size="23" fill="#1f5c39" font-weight="700" text-anchor="middle">Good jobs</text>
+<text x="1067.5" y="414" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="middle">for you to read</text>
+<path id="p22" d="M760 225H949" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p22"/></animateMotion></circle>
+<rect x="837.2" y="198" width="29.6" height="19" rx="4" fill="none"/><text x="852" y="212" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="middle">no</text>
+<path id="p23" d="M760 405H949" fill="none" stroke="#4a5360" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#4a5360" class="dot"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p23"/></animateMotion></circle>
+<rect x="802.0" y="378" width="100.0" height="19" rx="4" fill="none"/><text x="852" y="392" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="middle">high score</text>
+<path id="p24" d="M725 340V315H855V255H949" fill="none" stroke="#9aa4af" stroke-width="2.5" marker-end="url(#a)"/>
+<circle r="5.5" fill="#9aa4af" class="dot"><animateMotion dur="3s" begin="0.0s" repeatCount="indefinite"><mpath href="#p24"/></animateMotion></circle>
+<rect x="861" y="295" width="91.2" height="19" rx="4" fill="none"/><text x="866" y="309" font-size="17.5" fill="#57606a" font-weight="400" text-anchor="start">low score</text>
+<text x="40" y="520" font-size="18" fill="#54318a" font-weight="700" text-anchor="start">Lock:</text>
+<text x="96" y="520" font-size="18" fill="#1b1f24" font-weight="400" text-anchor="start">two runs can work at the same time, but only one can save. This stops duplicates.</text>
+<rect x="40" y="555" width="18" height="16" rx="4" fill="#e6f0fb" stroke="#2f6fb3" stroke-width="2"/><text x="66" y="568" font-size="17" fill="#1b1f24" font-weight="400" text-anchor="start">Program</text>
+<rect x="156.89999999999998" y="555" width="18" height="16" rx="4" fill="#fdf0e3" stroke="#c0712a" stroke-width="2"/><text x="182.89999999999998" y="568" font-size="17" fill="#1b1f24" font-weight="400" text-anchor="start">Claude skill</text>
+<rect x="317.29999999999995" y="555" width="18" height="16" rx="4" fill="#e7f5ec" stroke="#2e7d4f" stroke-width="2"/><text x="343.29999999999995" y="568" font-size="17" fill="#1b1f24" font-weight="400" text-anchor="start">Database</text>
+<rect x="442.9" y="555" width="18" height="16" rx="4" fill="#ffffff" stroke="#8b95a1" stroke-width="2"/><text x="468.9" y="568" font-size="17" fill="#1b1f24" font-weight="400" text-anchor="start">Website</text>
 </svg>

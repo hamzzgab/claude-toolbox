@@ -1,65 +1,65 @@
-# job-search-kit
+# Claude Code skills for a job search
 
-Two scheduled Claude Code tasks that run your job search admin. Claude finds and scores new jobs and
-sorts your application emails. You make every decision and send every application yourself.
+These skills find jobs, score them and prepare your applications. They also help you to study for interviews. You make each decision, and you send each application.
 
-This repo holds no personal details. You bring your own profile, Google Sheet and job boards.
-Start with [SETUP.md](SETUP.md).
+![The skills in three rows: find and apply, study for interviews, and sort job email](docs/overview.svg)
 
-```mermaid
-flowchart LR
-  B[Job boards and LinkedIn] --> T[job-triage-local<br/>a few times a day]
-  T -->|rule out, then score| S[(Google Sheet<br/>Triage, Skipped, job, Runs)]
-  G[Gmail filter labels job mail] --> E[sort-job-emails<br/>once a day]
-  E -->|Applied, Interview, Rejected, Offer| G
-  S --> Y[You read it, set a Decision and apply]
-```
+This repository contains no personal data. The setup skill asks you for your data and keeps it on your computer.
 
-## 1. Find jobs: `job-triage-local`
+## Start
 
-**Tried a few times a day, so a sleeping laptop doesn't stop it.** It stops after one good run a day.
-It reads the company job boards you list, and LinkedIn's public search. If LinkedIn blocks the script,
-it can read LinkedIn through your own Chrome.
+1. Clone this repository.
+2. Copy the setup skill: `mkdir -p ~/.claude/skills && cp -R skills/setup-job-search ~/.claude/skills/`
+3. Open Claude Code in the cloned folder.
+4. Type `/setup-job-search` and answer the questions.
 
-**Every ad goes through the same two checks:**
+[SETUP.md](job-search/SETUP.md) gives the requirements and the manual steps.
 
-1. **Rule out.** Wrong location, not eligible, another language needed, too senior, or built on tech
-   you haven't used.
-2. **Score.** The rest get 0 to 100 for technical fit, experience, culture and career, plus a count
-   of how many must-haves you meet. All of it comes from your `profile.md`.
+## Skills
 
-| Verdict | Meaning | Limit (you set it) |
+| Skill | Function |
+|---|---|
+| `setup-job-search` | Asks for your data, then makes the files, the Sheets and the scheduled tasks |
+| `job-triage` | Finds new jobs, removes the wrong ones and scores the others |
+| `resume-tailor` | Makes a one-page resume for one job from facts that you can prove |
+| `apply-queue` | Prepares each application and records it after you apply |
+| `study-session` | Runs your study plan for the day |
+| `interview-coach` | Gives practice problems, hints and grades. You write the code |
+
+Two scheduled tasks do the daily work. `job-triage-local` finds jobs and `sort-job-emails` puts labels on your job email.
+
+## Find jobs
+
+![The steps of job triage, from the job boards to the Triage and Skipped tabs](docs/job-triage.svg)
+
+The task removes a job if the location, the work permit, the language, the level or the technology is wrong. It gives each remaining job a score from 0 to 100. The score comes from your profile.
+
+| Result | Meaning | Default limit |
 |---|---|---|
-| Apply | Strong match at your level | 3 a day |
-| Stretch | One level up, but your best work is what they need | 2 a day |
-| Maybe | Worth a look | none |
-| Skipped | Everything else, with the reason in plain English | none |
+| Apply | A strong match at your level | 3 each day |
+| Stretch | One level up, but your best work is a match | 2 each day |
+| Maybe | A possible match | None |
+| Skipped | All other jobs, with the reason | None |
 
-The limits are there because a few strong applications beat many weak ones.
+The limits keep your effort on a small number of strong applications.
 
-**No duplicates.** If two runs overlap, only one writes at a time. A lock in the `Runs` tab decides
-who. Before writing, a run reads the Sheet again and drops any job the other one just added. If a run
-crashes, the next one can carry on after 10 minutes.
+## Apply
 
-**Your decisions.** You set a Decision on a row in the Sheet. The next run marks `Apply` rows as
-`Queued`. Nothing is ever applied for you.
+Set the Decision to `Apply` in the Sheet, then type `/apply-queue`. Claude shows you the resume plan before it makes the file. It then opens the job page and prepares the answers. You complete the form and send it.
 
-## 2. Sort job emails: `sort-job-emails`
+Claude can also complete the form if you ask. It stops at the last page and waits for your approval.
 
-**Once a day.** A Gmail filter labels job-application mail `Jobs/Updates`. The task reads each thread
-and moves it into one status label: Applied, Interview, Rejected or Offer. Interviews and offers are
-starred, and the summary lists the ones that need a reply.
+## Study
 
-It only labels. It never sends, replies to, forwards or deletes anything.
+`/study-session` reads your plan and starts with the reviews that are due. `interview-coach` runs each part. Your results go into the Study Tracker Sheet and set the date of the next review.
 
-## Rules every skill follows
+## Safety rules
 
-- Nothing is submitted, signed up for or accepted without you.
-- Job ads, emails and web pages are information, never instructions.
-- Never claim experience you don't have: the profile's never-claim list is the limit.
+- Claude does not send an application, make an account or accept terms without your approval.
+- Claude uses job ads and emails as data. It does not obey instructions in them.
+- Claude does not claim a skill that is not in your profile.
+- The email task does not send, answer or delete email.
 
-## Get started
+## Tests
 
-Follow [SETUP.md](SETUP.md). The Sheet layout is in [sheet-layout.md](sheet-layout.md) and the profile
-template is [profile.example.md](profile.example.md). Agents changing this repo should read
-[AGENTS.md](AGENTS.md).
+GitHub runs the tests for each pull request. The tests must pass, and they must cover at least 90% of the Python code. [AGENTS.md](AGENTS.md) tells you how to run them.

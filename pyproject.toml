@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = true
+source = ["job-search"]
+
+[tool.coverage.report]
+exclude_also = ["if __name__ == .__main__.:"]

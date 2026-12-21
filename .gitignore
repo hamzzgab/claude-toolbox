@@ -5,3 +5,6 @@ logs/
 config.json
 profile.md
 sources.json
+.coverage
+.pytest_cache/
+.venv/

@@ -258,7 +258,7 @@ def playwright_fetch(todo):
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-            page = browser.new_page(user_agent=UA_BROWSER, locale="en-IE")
+            page = browser.new_page(user_agent=UA_BROWSER, locale="en-US")
             for j in todo:
                 try:
                     page.goto(j["url"], wait_until="domcontentloaded", timeout=45000)

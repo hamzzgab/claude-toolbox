@@ -1,14 +1,13 @@
 {
   "_readme": "Copy to sources.json. location_keep: lowercase words an ad's location must contain. title_keep / title_drop: the title filter. Boards: add a company by its board slug (the part of its careers URL after greenhouse.io/, lever.co/ or ashbyhq.com/). Find a Workday entry in the careers URL: https://<tenant>.<wd>.myworkdayjobs.com/<site>.",
   "greenhouse": {
-    "intercom": "Intercom",
-    "datadog": "Datadog",
-    "mongodb": "MongoDB"
+    "stripe": "Stripe",
+    "datadog": "Datadog"
   },
   "lever": {},
   "ashby": {
-    "workhuman": "Workhuman",
-    "wayflyer": "Wayflyer"
+    "ramp": "Ramp",
+    "linear": "Linear"
   },
   "amazon": {
     "url": "https://www.amazon.jobs/en/search.json?base_query=engineer&loc_query=<City>%2C%20<Country>&country=<ISO3>&result_limit=100&sort=recent"

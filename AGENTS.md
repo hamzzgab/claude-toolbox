@@ -12,7 +12,7 @@ People copy these files to their computers. The setup skill does this for them.
 | `scheduled-tasks/<name>/SKILL.md` | A scheduled task in the Claude app |
 | `job-search/triage/fetch_jobs.py` | `~/job-search/triage/` |
 | `job-search/triage/sources.example.json` | `~/job-search/triage/sources.json` |
-| `job-search/tools/build_resume.py` | `~/job-search/tools/` |
+| `job-search/tools/*.py` | `~/job-search/tools/` |
 | `job-search/config.example.json` | `~/job-search/config.json` |
 | `job-search/templates/profile.example.md` | `~/job-search/triage/profile.md` |
 | `job-search/templates/resume-inventory.example.md` | `~/job-search/research/resume-inventory.md` |

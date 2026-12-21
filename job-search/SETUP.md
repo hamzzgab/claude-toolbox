@@ -8,7 +8,7 @@ The setup skill does most of this work. Do the manual steps only if you do not w
 |---|---|---|
 | Claude Code desktop app | All skills and scheduled tasks | Yes |
 | Google Sheets connector | The trackers | Yes |
-| Python 3.9 or later | The two scripts | Yes |
+| Python 3.9 or later | The scripts | Yes |
 | Google Drive connector | To make the Sheets and the PDF files | For the setup skill and resumes |
 | Gmail connector | The email task | For email only |
 | Claude in Chrome | LinkedIn, if it blocks the script | No |
@@ -28,10 +28,25 @@ The skill asks for this information:
 - the skills that you can prove, and the skills that you must not claim
 - the companies that interest you
 - your resume files and your work history
+- the project folders that it can read, if you agree
 - your usual answers to application questions
 - the times when your computer is on
 
 You can stop and continue later. The skill shows you each file before it saves the file.
+
+## Let Claude read your projects
+
+This step is optional. It helps you to find work that you forgot, and to find proof for your numbers.
+
+1. Give the folders that contain your projects.
+2. Give each email address that you use in git.
+3. Select the projects that are important.
+
+The script reads the git history and the README of each project. It does not open your other files, and it does not change them. It hides text that looks like a password or a key, but it cannot find all secrets.
+
+**Caution:** Claude reads the output of the script. For work projects, first make sure that your employer permits this.
+
+A commit shows that you did the work. It does not show the result. You must confirm each number before the resume skill can use it.
 
 ## Manual steps
 
@@ -43,7 +58,7 @@ Run these commands in the folder of this repository.
 mkdir -p ~/job-search/{triage/state,triage/logs,research,study,applications,tools,docs} ~/.claude/skills
 cp job-search/triage/fetch_jobs.py ~/job-search/triage/
 cp job-search/triage/sources.example.json ~/job-search/triage/sources.json
-cp job-search/tools/build_resume.py ~/job-search/tools/
+cp job-search/tools/*.py ~/job-search/tools/
 cp job-search/config.example.json ~/job-search/config.json
 cp job-search/*-layout.md ~/job-search/docs/
 cp job-search/templates/profile.example.md ~/job-search/triage/profile.md

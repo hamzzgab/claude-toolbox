@@ -6,6 +6,8 @@ These skills find jobs, score them and prepare your applications. They also help
 
 This repository contains no personal data. The setup skill asks you for your data. It keeps the data on your computer and in your own Google Sheets.
 
+The setup skill can also read the projects that you select on your computer. It uses your commits to make a list of your work, and you confirm each number.
+
 ## Start
 
 1. Clone this repository.

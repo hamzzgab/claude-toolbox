@@ -10,3 +10,4 @@ sources.json
 .venv/
 coverage.json
 .ruff_cache/
+.claude-plugin/types/

@@ -62,7 +62,7 @@ Claude can also complete the form if you ask. It stops at the last page and wait
 
 ## Tests
 
-GitHub runs these checks on Linux and macOS for each pull request:
+GitHub runs these checks on Linux for each pull request. It runs them again on Linux and macOS after each merge:
 
 - `ruff` finds errors and incorrect style in the Python code.
 - The tests must pass, and they must cover at least 90% of the code.

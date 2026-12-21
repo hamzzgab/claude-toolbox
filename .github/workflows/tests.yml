@@ -18,10 +18,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-24.04, python: "3.9"}  # the newest image does not have 3.9
-          - {os: ubuntu-latest, python: "3.13"}
-          - {os: macos-latest, python: "3.13"}
+        # Python 3.9 needs the older Linux image. The Mac check runs only after a merge,
+        # because a pull request can wait a long time for a free Mac on GitHub.
+        include: >-
+          ${{ fromJSON(github.event_name == 'push'
+          && '[{"os": "ubuntu-24.04", "python": "3.9"}, {"os": "ubuntu-latest", "python": "3.13"}, {"os": "macos-latest", "python": "3.13"}]'
+          || '[{"os": "ubuntu-24.04", "python": "3.9"}, {"os": "ubuntu-latest", "python": "3.13"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:

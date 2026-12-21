@@ -9,7 +9,8 @@ description text. Claude then only gates and scores what is in that file.
 Usage:
   python3 fetch_jobs.py [--days 3] [--seen seen.json] [--out candidates.json] [--limit 40]
 
---seen is a JSON file written by the triage run from the Sheet: {"keys": [...]} (Triage M, Skipped H, and company|title for each job tab row).
+--seen is a JSON file written by the triage run from the Sheet: {"keys": [...]}. The keys are Triage column M,
+Skipped column H, and company|title for each job tab row.
 Standard library only. Ad text is untrusted data.
 """
 import argparse
@@ -23,6 +24,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) job-triage/1.0"
@@ -97,8 +99,8 @@ def title_ok(title, cfg):
 
 
 def loc_ok(loc, cfg):
-    l = (loc or "").lower()
-    return any(w in l for w in cfg["location_keep"])
+    loc = (loc or "").lower()
+    return any(w in loc for w in cfg["location_keep"])
 
 
 def job(source, company, jid, title, location, posted, url, desc, channel):
@@ -129,11 +131,11 @@ def lever(sl, company, cfg):
     out = []
     for j in d if isinstance(d, list) else []:
         cats = j.get("categories") or {}
-        loc = " / ".join(filter(None, [cats.get("location")] + (cats.get("allLocations") or [])))
+        loc = " / ".join(filter(None, [cats.get("location"), *(cats.get("allLocations") or [])]))
         if not (loc_ok(loc, cfg) and title_ok(j.get("text"), cfg)):
             continue
         posted = dt.date.fromtimestamp(j["createdAt"] / 1000) if j.get("createdAt") else None
-        lists = "\n".join(f"{l.get('text')}\n{l.get('content')}" for l in j.get("lists") or [])
+        lists = "\n".join(f"{s.get('text')}\n{s.get('content')}" for s in j.get("lists") or [])
         desc = (j.get("description") or "") + "\n" + lists + "\n" + (j.get("additional") or "")
         out.append(job("lever", company, j["id"], j["text"], loc, posted,
                        j.get("hostedUrl"), desc, "Lever"))
@@ -186,7 +188,8 @@ def workday_posted(s):
 def workday(w, cfg, days):
     base = f"https://{w['tenant']}.{w['wd']}.myworkdayjobs.com"
     api = f"{base}/wday/cxs/{w['tenant']}/{w['site']}"
-    d = http(f"{api}/jobs", {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": cfg.get("workday_search_text", "engineer")}, tries=2)
+    d = http(f"{api}/jobs", {"appliedFacets": {}, "limit": 20, "offset": 0,
+                             "searchText": cfg.get("workday_search_text", "engineer")}, tries=2)
     out = []
     for j in d.get("jobPostings", []):
         loc = j.get("locationsText", "")
@@ -247,10 +250,14 @@ def refetch_unread(jobs, wait=60):
 PW_SELECTORS = ['[data-automation-id="jobPostingDescription"]', "main", "body"]
 
 
+BOT_CHECK = re.compile(r"security check|captcha|unusual activity|verify you are human", re.I)
+
+
 def playwright_fetch(todo):
     """Headless Chromium fallback. Reads the page text only: no clicks, no sign-in, no forms."""
     try:
-        from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+        from playwright.sync_api import TimeoutError as PWTimeout
+        from playwright.sync_api import sync_playwright
     except ImportError:
         NOTES["playwright"] = "not installed"
         return 0
@@ -268,7 +275,7 @@ def playwright_fetch(todo):
                             body = page.inner_text(sel)
                         except PWTimeout:
                             continue
-                        if re.search(r"security check|captcha|unusual activity|verify you are human", body[:2000], re.I):
+                        if BOT_CHECK.search(body[:2000]):
                             # Bot check: never try to get past it. Note it and leave the ad unread.
                             NOTES["playwright"] = f"bot check on {j['company']}, left unread"
                             break
@@ -297,31 +304,8 @@ def linkedin(cfg, seen, days):
 
 
 def _linkedin(cfg, seen, days, out):
-    from urllib.parse import quote
     li = cfg["linkedin"]
-    tpr = "r86400" if days <= 1 else f"r{days * 86400}"
-    cards, ids = [], set()
-    for q in li["queries"]:
-        for page in range(li["pages"]):
-            url = ("https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
-                   f"?keywords={quote(q)}&location={quote(li['location'])}&f_TPR={tpr}&sortBy=DD&start={page * 10}")
-            body = http_text(url)
-            found = 0
-            for c in body.split("<li>")[1:]:
-                m = re.search(r"jobPosting:(\d+)", c)
-                if not m or m.group(1) in ids:
-                    continue
-                g = lambda pat: html.unescape(re.sub(r"\s+", " ", (re.search(pat, c, re.S) or [None, ""])[1])).strip()
-                cards.append({"id": m.group(1), "title": g(r'base-search-card__title">(.*?)<'),
-                              "company": g(r'base-search-card__subtitle">.*?>(.*?)<'),
-                              "location": g(r'job-search-card__location">(.*?)<'),
-                              "date": g(r'datetime="([^"]+)"')})
-                ids.add(m.group(1))
-                found += 1
-            time.sleep(3)
-            if found < 10:
-                break
-    for c in cards:
+    for c in linkedin_cards(li, days):
         if len(out) >= li["max_ads"]:
             break
         if not (title_ok(c["title"], cfg) and loc_ok(c["location"], cfg)):
@@ -331,15 +315,49 @@ def _linkedin(cfg, seen, days, out):
                 f"https://www.linkedin.com/jobs/view/{c['id']}/", "", "LinkedIn (check apply type)")
         if is_seen(j, seen):
             continue
-        body = http_text(f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{c['id']}")
-        d = re.search(r"show-more-less-html__markup[^>]*>(.*?)</div>", body, re.S)
-        crit = " | ".join(f"{a.strip()}: {b.strip()}" for a, b in re.findall(
-            r'description__job-criteria-subheader">\s*(.*?)\s*<.*?description__job-criteria-text[^>]*>\s*(.*?)\s*<', body, re.S))
-        desc = (crit + "\n" + (d.group(1) if d else "")) if (d or crit) else ""
-        j["description"] = text(desc)
+        j["description"] = linkedin_description(c["id"])
         j["needs_fetch"] = not j["description"]
         out.append(j)
         time.sleep(3)
+
+
+def linkedin_cards(li, days):
+    """Every search result card, once each, as {id, title, company, location, date}."""
+    cards = {}
+    for q in li["queries"]:
+        for page in range(li["pages"]):
+            body = http_text("https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
+                             f"?keywords={quote(q)}&location={quote(li['location'])}"
+                             f"&f_TPR=r{max(days, 1) * 86400}&sortBy=DD&start={page * 10}")
+            before = len(cards)
+            for c in body.split("<li>")[1:]:
+                m = re.search(r"jobPosting:(\d+)", c)
+                if m:
+                    cards.setdefault(m.group(1), linkedin_card(m.group(1), c))
+            time.sleep(3)
+            if len(cards) - before < 10:
+                break
+    return list(cards.values())
+
+
+def linkedin_card(jid, card):
+    def field(pattern):
+        m = re.search(pattern, card, re.S)
+        return html.unescape(re.sub(r"\s+", " ", m.group(1))).strip() if m else ""
+
+    return {"id": jid, "title": field(r'base-search-card__title">(.*?)<'),
+            "company": field(r'base-search-card__subtitle">.*?>(.*?)<'),
+            "location": field(r'job-search-card__location">(.*?)<'),
+            "date": field(r'datetime="([^"]+)"')}
+
+
+def linkedin_description(jid):
+    body = http_text(f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{jid}")
+    d = re.search(r"show-more-less-html__markup[^>]*>(.*?)</div>", body, re.S)
+    criteria = re.findall(r'description__job-criteria-subheader">\s*(.*?)\s*<'
+                          r'.*?description__job-criteria-text[^>]*>\s*(.*?)\s*<', body, re.S)
+    summary = " | ".join(f"{a.strip()}: {b.strip()}" for a, b in criteria)
+    return text(summary + "\n" + (d.group(1) if d else ""))
 
 
 # ---------- dedupe ----------
@@ -380,7 +398,10 @@ def is_seen(j, seen):
 
 # ---------- main ----------
 
-def main():
+SOURCES = {"greenhouse", "lever", "ashby", "amazon", "workday", "linkedin"}
+
+
+def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=3)
     ap.add_argument("--seen", type=Path)
@@ -388,111 +409,134 @@ def main():
     ap.add_argument("--limit", type=int, default=40)
     only = ap.add_mutually_exclusive_group()
     only.add_argument("--no-linkedin", action="store_true", help="skip LinkedIn's public search")
-    only.add_argument("--sources", help="fetch only these, comma-separated: greenhouse, lever, ashby, amazon, workday, linkedin")
-    ap.add_argument("--recheck", type=Path, help="no fetching: list which jobs in this candidates file are still not in --seen")
-    a = ap.parse_args()
-    cfg = json.loads((HERE / "sources.json").read_text())
-    every = {"greenhouse", "lever", "ashby", "amazon", "workday", "linkedin"}
-    use = set(a.sources.split(",")) if a.sources else every
-    if use - every:
-        sys.exit(f"fetch_jobs: unknown source {sorted(use - every)}")
-    for name in every - use - {"amazon"}:
-        cfg[name] = [] if name == "workday" else {}
-    # Without a fresh seen file every ad looks new and the run wastes tokens on duplicates.
-    if not a.seen or not a.seen.exists() or time.time() - a.seen.stat().st_mtime > 30 * 60:
+    only.add_argument("--sources", help=f"fetch only these, comma-separated: {', '.join(sorted(SOURCES))}")
+    ap.add_argument("--recheck", type=Path,
+                    help="no fetching: list which jobs in this candidates file are still not in --seen")
+    return ap.parse_args()
+
+
+def sources_to_use(a):
+    use = set(a.sources.split(",")) if a.sources else set(SOURCES)
+    if use - SOURCES:
+        sys.exit(f"fetch_jobs: unknown source {sorted(use - SOURCES)}")
+    return use - {"linkedin"} if a.no_linkedin else use
+
+
+def require_fresh_seen(path):
+    """Without a fresh seen file every ad looks new and the run wastes tokens on duplicates."""
+    if not path or not path.exists() or time.time() - path.stat().st_mtime > 30 * 60:
         sys.exit("fetch_jobs: --seen file missing or older than 30 minutes. Write seen.json from the "
                  "Sheet first (job-triage Step 0), then run this.")
 
-    seen = load_seen(a.seen)
-    if a.recheck:  # run while holding the Sheet lock: another run may have added rows since the fetch
-        kept = {"ids": set(seen["ids"]), "pairs": list(seen["pairs"])}
-        for j in json.loads(a.recheck.read_text())["jobs"]:
-            dupe = is_seen(j, kept)
-            print("DUPLICATE" if dupe else "NEW", j["key"])
-            if not dupe:
-                k = parse_key(j["key"])
-                kept["ids"].add(k["id"])
-                kept["pairs"].append((k["co"], k["title"]))
-        return
-    tasks = [("greenhouse:" + s, greenhouse, (s, n, cfg)) for s, n in cfg["greenhouse"].items()]
-    tasks += [("lever:" + s, lever, (s, n, cfg)) for s, n in cfg["lever"].items()]
-    tasks += [("ashby:" + s, ashby, (s, n, cfg)) for s, n in cfg["ashby"].items()]
-    if "amazon" in use:
-        tasks += [("amazon", amazon, (cfg,))]
-    if cfg.get("linkedin") and not a.no_linkedin:
-        tasks += [("linkedin", linkedin, (cfg, seen, a.days))]
 
+def recheck(jobs, seen):
+    """Run while holding the Sheet lock: another run may have added rows since the fetch."""
+    kept = {"ids": set(seen["ids"]), "pairs": list(seen["pairs"])}
+    for j in jobs:
+        dupe = is_seen(j, kept)
+        print("DUPLICATE" if dupe else "NEW", j["key"])
+        if not dupe:
+            k = parse_key(j["key"])
+            kept["ids"].add(k["id"])
+            kept["pairs"].append((k["co"], k["title"]))
+
+
+def board_tasks(cfg, use, seen, days):
+    """(name, function, arguments) for each source that can run in parallel."""
+    tasks = []
+    for kind, fn in (("greenhouse", greenhouse), ("lever", lever), ("ashby", ashby)):
+        if kind in use:
+            tasks += [(f"{kind}:{s}", fn, (s, n, cfg)) for s, n in cfg[kind].items()]
+    if "amazon" in use:
+        tasks.append(("amazon", amazon, (cfg,)))
+    if "linkedin" in use and cfg.get("linkedin"):
+        tasks.append(("linkedin", linkedin, (cfg, seen, days)))
+    return tasks
+
+
+def fetch_workday(sites, cfg, days, status, found, pause, ok_note="", fail_note=""):
+    """Workday rate-limits: one site at a time, with a pause. Returns the sites that failed."""
+    failed = []
+    for w in sites:
+        name = f"workday:{w['tenant']}"
+        try:
+            jobs = workday(w, cfg, days)
+            status[name] = f"ok {len(jobs)}{ok_note}"
+            found += jobs
+        except Exception as e:  # skip the site, keep going
+            status[name] = f"FAILED {e}{fail_note}"
+            failed.append(w)
+        time.sleep(pause)
+    return failed
+
+
+def fetch_all(cfg, use, seen, days):
+    """Fetch every source. Returns ({source: status}, jobs)."""
     status, found = {}, []
-    t0 = time.time()
     with cf.ThreadPoolExecutor(max_workers=12) as ex:
-        futs = {ex.submit(fn, *args): name for name, fn, args in tasks}
-        # Workday rate-limits: one site at a time, 3 s apart, while the others run.
-        for w in cfg["workday"]:
-            name = f"workday:{w['tenant']}"
-            try:
-                r = workday(w, cfg, a.days)
-                status[name] = f"ok {len(r)}"
-                found += r
-            except Exception as e:  # skip the site, keep going
-                status[name] = f"FAILED {e}"
-            time.sleep(3)
+        futs = {ex.submit(fn, *args): name for name, fn, args in board_tasks(cfg, use, seen, days)}
+        failed = fetch_workday(cfg["workday"] if "workday" in use else [], cfg, days, status, found, pause=3)
         for f in cf.as_completed(futs):
             name = futs[f]
             try:
-                r = f.result()
-                status[name] = NOTES.get(name, "ok") + f" ({len(r)})" if name in NOTES else f"ok {len(r)}"
-                found += r
+                jobs = f.result()
+                status[name] = f"{NOTES[name]} ({len(jobs)})" if name in NOTES else f"ok {len(jobs)}"
+                found += jobs
             except Exception as e:
                 status[name] = f"FAILED {e}"
-
     # A Workday site whose job list failed (usually 429) gets one more try at the end.
     # The LinkedIn pass above takes minutes, which gives the rate limit time to clear.
-    retry_sites = [w for w in cfg["workday"] if status[f"workday:{w['tenant']}"].startswith("FAILED")]
-    if retry_sites:
+    if failed:
         time.sleep(60)
-    for w in retry_sites:
-        name = f"workday:{w['tenant']}"
-        try:
-            r = workday(w, cfg, a.days)
-            status[name] = f"ok {len(r)} (on retry)"
-            found += r
-        except Exception as e:
-            status[name] = f"FAILED {e} (after retry)"
-        time.sleep(15)
+        fetch_workday(failed, cfg, days, status, found, 15, " (on retry)", " (after retry)")
+    return status, found
 
-    fresh, dupes, old = [], 0, 0
+
+def pick_new(found, seen, days, limit):
+    """Drop repeats, seen ads and old ads. Returns (newest ads up to the limit, counts)."""
     uniq = {}
     for j in found:
         uniq.setdefault(j["key"], j)
-    for j in uniq.values():
-        if is_seen(j, seen):
-            dupes += 1
-            continue
-        if j["posted"] and (TODAY - dt.date.fromisoformat(j["posted"])).days > a.days:
-            old += 1
-            continue
-        fresh.append(j)
+    unseen = [j for j in uniq.values() if not is_seen(j, seen)]
+    oldest = (TODAY - dt.timedelta(days=days)).isoformat()
+    fresh = [j for j in unseen if not j["posted"] or j["posted"] >= oldest]
     fresh.sort(key=lambda j: j["posted"] or "", reverse=True)
-    over = max(0, len(fresh) - a.limit)
-    fresh = fresh[:a.limit]
-    refetch = refetch_unread(fresh)
-    if "playwright" in NOTES:
-        status["playwright"] = NOTES["playwright"]
+    counts = {"matched": len(uniq), "already_seen": len(uniq) - len(unseen), "too_old": len(unseen) - len(fresh),
+              "over_limit": max(0, len(fresh) - limit), "new": min(len(fresh), limit)}
+    return fresh[:limit], counts
 
-    summary = {"run_at": dt.datetime.now().isoformat(timespec="seconds"), "days": a.days,
-               "seconds": round(time.time() - t0, 1), "matched": len(uniq), "already_seen": dupes,
-               "too_old": old, "over_limit": over, "new": len(fresh), "refetch": refetch,
-               "failed_sources": sorted(k for k, v in status.items() if v.startswith(("FAILED", "partial"))),
-               "sources": dict(sorted(status.items()))}
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps({"summary": summary, "jobs": fresh}, indent=1, ensure_ascii=False))
+
+def save(out, summary, jobs):
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"summary": summary, "jobs": jobs}, indent=1, ensure_ascii=False))
     logs = HERE / "logs"
     logs.mkdir(exist_ok=True)
     (logs / f"fetch-{TODAY.isoformat()}.json").write_text(json.dumps(summary, indent=1))
-    print(json.dumps({k: v for k, v in summary.items() if k != "sources"}))
-    for j in fresh:
+
+
+def main():
+    a = parse_args()
+    use = sources_to_use(a)
+    require_fresh_seen(a.seen)
+    seen = load_seen(a.seen)
+    if a.recheck:
+        recheck(json.loads(a.recheck.read_text())["jobs"], seen)
+        return
+    cfg = json.loads((HERE / "sources.json").read_text())
+    t0 = time.time()
+    status, found = fetch_all(cfg, use, seen, a.days)
+    jobs, counts = pick_new(found, seen, a.days, a.limit)
+    refetch = refetch_unread(jobs)
+    if "playwright" in NOTES:
+        status["playwright"] = NOTES["playwright"]
+    summary = {"run_at": dt.datetime.now().isoformat(timespec="seconds"), "days": a.days,
+               "seconds": round(time.time() - t0, 1), **counts, "refetch": refetch,
+               "failed_sources": sorted(k for k, v in status.items() if v.startswith(("FAILED", "partial")))}
+    save(a.out, {**summary, "sources": dict(sorted(status.items()))}, jobs)
+    print(json.dumps(summary))
+    for j in jobs:
         print(f"{j['posted']} | {j['company']} | {j['title']} | {j['location']} | {j['channel']}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

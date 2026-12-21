@@ -1,0 +1,79 @@
+{
+  "_readme": "Copy to sources.json. location_keep: lowercase words an ad's location must contain. title_keep / title_drop: the title filter. Boards: add a company by its board slug (the part of its careers URL after greenhouse.io/, lever.co/ or ashbyhq.com/). Find a Workday entry in the careers URL: https://<tenant>.<wd>.myworkdayjobs.com/<site>.",
+  "greenhouse": {
+    "intercom": "Intercom",
+    "datadog": "Datadog",
+    "mongodb": "MongoDB"
+  },
+  "lever": {},
+  "ashby": {
+    "workhuman": "Workhuman",
+    "wayflyer": "Wayflyer"
+  },
+  "amazon": {
+    "url": "https://www.amazon.jobs/en/search.json?base_query=engineer&loc_query=<City>%2C%20<Country>&country=<ISO3>&result_limit=100&sort=recent"
+  },
+  "workday": [
+    {
+      "company": "Example Co",
+      "tenant": "exampleco",
+      "wd": "wd5",
+      "site": "External"
+    }
+  ],
+  "workday_search_text": "engineer <City>",
+  "title_keep": [
+    "engineer",
+    "developer",
+    "data"
+  ],
+  "title_drop": [
+    "sales",
+    "solutions",
+    "support",
+    "services",
+    "service desk",
+    "scientist",
+    "analyst",
+    "recruiter",
+    "manager",
+    "designer",
+    "intern",
+    "staff",
+    "principal",
+    "director",
+    "architect",
+    "mobile",
+    "ios",
+    "android",
+    "frontend",
+    "front end",
+    "front-end",
+    "qa",
+    "account",
+    "executive",
+    "constructability",
+    "electrical",
+    "mechanical",
+    "data center",
+    "controls",
+    "technician",
+    "network development",
+    "consultant"
+  ],
+  "location_keep": [
+    "<city>",
+    "<country>"
+  ],
+  "linkedin": {
+    "queries": [
+      "software engineer",
+      "backend engineer",
+      "python developer"
+    ],
+    "location": "<City>, <Region>, <Country>",
+    "geo_id": "<LinkedIn geoId for your country or city>",
+    "pages": 3,
+    "max_ads": 25
+  }
+}

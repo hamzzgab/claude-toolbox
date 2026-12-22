@@ -101,3 +101,12 @@ def test_writing_rules(path):
         if re.search("[\u2013\u2014]| -- ", s):
             problems.append(f"long dash: {s}")
     assert not problems, "\n".join(problems)
+
+
+def test_job_triage_writes_only_the_interviews_tab_of_the_study_tracker():
+    """The tab and its rules are named in the skill, and the tab is in the layout."""
+    skill = (ROOT / "skills/job-triage/SKILL.md").read_text()
+    layout = (ROOT / "job-search/study-tracker-layout.md").read_text()
+    assert "and the `Interviews` tab of the Study Tracker" in skill
+    assert "Never write to any other tab of the Study Tracker, and never change the study plan" in skill
+    assert "\n## Interviews\n" in layout

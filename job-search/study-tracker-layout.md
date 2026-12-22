@@ -39,7 +39,9 @@ Columns: `Story`, `Principle`, `Status`, `Last rehearsed`, `Do not claim`.
 
 ## Interviews
 
-If an interview is less than 2 weeks away, Claude changes the plan to practise for it.
+Each row is one round of an interview. `job-triage` adds a row when an email confirms the date. It does not change the plan.
+
+If an interview is less than 2 weeks away, Claude changes the plan to practise for it. This happens in a study session.
 
 Columns: `Date`, `Company`, `Type`, `Notes`.
 

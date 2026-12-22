@@ -10,7 +10,7 @@ People copy these files to their computers. The setup skill does this for them.
 |---|---|
 | `skills/<name>/` | `~/.claude/skills/<name>/` |
 | `scheduled-tasks/<name>/SKILL.md` | A scheduled task in the Claude app |
-| `job-search/triage/fetch_jobs.py` | `~/job-search/triage/` |
+| `job-search/triage/*.py` | `~/job-search/triage/` |
 | `job-search/triage/sources.example.json` | `~/job-search/sources.json` |
 | `job-search/tools/*.py` | `~/job-search/tools/` |
 | `job-search/templates/profile.example.yaml` | `~/job-search/profile.yaml` |
@@ -76,6 +76,9 @@ The scripts must work with Python 3.9.
 - The scripts do not read YAML, because the Python standard library cannot. Claude reads those files.
 - `fetch_jobs.py` does not use a model. It gets locations, job titles and searches from `sources.json`.
 - `fetch_jobs.py` must have a `--seen` file that is less than 30 minutes old.
+- `sheet_check.py` does the exact checks on the tracker: the list of seen jobs and the write lock. It does not use a model.
+- It reads the results of `get_values` from the transcript of the session. The format of that file is not documented and can change.
+- If it cannot read a tab, it stops and Claude does the step by hand. Do not remove the manual rules from the skill.
 
 | Option | Function |
 |---|---|

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stop a push that adds a private word. See "Private word check" in AGENTS.md.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/check_private_words.py" --push

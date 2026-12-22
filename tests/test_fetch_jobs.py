@@ -383,7 +383,7 @@ def test_load_seen_without_a_file(tmp_path):
 
 def run(monkeypatch, tmp_path, cfg, *args):
     (tmp_path / "sources.json").write_text(json.dumps(cfg))
-    monkeypatch.setattr(fj, "HERE", tmp_path)
+    monkeypatch.setattr(fj, "HOME", tmp_path)
     monkeypatch.setattr(sys, "argv", ["fetch_jobs.py", *map(str, args)])
     fj.main()
 
@@ -399,7 +399,7 @@ def test_main_drops_seen_and_old_ads(monkeypatch, tmp_path, cfg):
         "--out", out, "--limit", 1)
     s = json.loads(out.read_text())["summary"]
     assert (s["already_seen"], s["too_old"], s["over_limit"], s["new"]) == (1, 1, 1, 1)
-    assert (tmp_path / "logs" / f"fetch-{TODAY}.json").exists()
+    assert (tmp_path / "triage" / "logs" / f"fetch-{TODAY}.json").exists()
 
 
 def test_main_names_failed_sources_and_retries_workday(monkeypatch, tmp_path, cfg):

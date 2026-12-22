@@ -1,0 +1,116 @@
+# What is a good job for you, and how job-triage scores an ad. Copy to ~/job-search/search.yaml.
+# Replace each <placeholder>. Keep the names of the fields: the skill uses them.
+# Companies, job boards and title filters are in sources.json.
+
+target:
+  roles: ["<job title that you want>"]
+  years_asked: "<for example 2-5>"
+  location: "<city, and on-site, hybrid or remote>"
+  relocation: false
+
+# The skill checks these first, in order. A failed gate means Skip, with this fixed score.
+# "label" starts the Reason cell in the Sheet.
+gates:
+  - name: location
+    score: 30
+    label: Wrong location
+    fails_if: It is not in <country>, or you must relocate.
+  - name: eligibility
+    score: 10
+    label: Not eligible
+    fails_if: It needs a citizenship or a clearance that you do not have.
+  - name: language
+    score: 10
+    label: Language
+    fails_if: It needs a language that you cannot work in.
+  - name: seniority
+    score: 35
+    label: Too senior
+    fails_if: It asks for <8> or more years, or you must manage people, or the title is Staff, Principal, Manager, Director or Architect.
+    note: A Senior or Lead title does not fail, and <5 to 7> years asked does not fail. These jobs can only be Stretch or Skip.
+  - name: stack
+    score: 30
+    label: Wrong tech
+    fails_if: The main tool is in never_claim.
+  - name: title filter
+    score: 20
+    label: Not a software job
+    fails_if: It is not a job of the type that you want.
+
+# Each part gets 0 to 100. The total is the weighted sum. The weights add up to 100.
+scoring:
+  technical:
+    weight: 30
+    80-100: the main needs are strong skills
+    60-79: 1 or 2 small gaps
+    40-59: large gaps
+    0-39: no match
+  experience:
+    weight: 25
+    80-100: same field and level
+    60-79: related field
+    40-59: distant field
+    0-39: not related
+  culture:
+    weight: 15
+    80-100: "<the team that you want>"
+    60-79: mixed
+    40-59: some problems
+    0-39: no match
+  career:
+    weight: 30
+    80-100: "<the direction that you want>"
+    60-79: partly correct
+    40-59: no progress
+    0-39: a step back
+
+must_have_coverage:
+  items: Each required item counts once. The years asked count as one item. Ignore "nice to have".
+  points:
+    1: a skill that you can claim and prove
+    0.5: a related tool or weak proof
+    0: a missing skill, or a skill in never_claim
+  years_points:
+    1: your years are in the range
+    0.5: the ad asks for up to 1 year more
+    0: the ad asks for more than that
+  formula: sum of points / number of items, as a whole percent
+  write_as: "You meet 5 of 7 must-haves (71%)"
+
+verdicts:
+  apply:
+    min_score: 80
+    min_coverage: 80
+    max_per_day: 3            # the others become Maybe
+    all_must_hold:
+      - No required item is in never_claim.
+      - The years asked match your experience.
+      - One sentence can connect a real result from your work inventory to the job.
+  stretch:                    # one level up, but the work is a close match
+    min_technical: 80
+    min_coverage: 70
+    max_per_day: 2            # the others go to Skipped
+    over_limit_label: Over today's limit
+    all_must_hold:
+      - The title is Senior or Lead, or the ad asks for <5 to 7> years.
+      - You do not manage people in the job.
+      - Your best results are the main need of the job.
+  maybe:
+    min_score: 70
+    min_coverage: 60
+  skip:
+    below_score: 70
+    below_coverage: 60
+
+strongest_results:
+  - "<a result that you can prove>"
+
+# The Sheet shows these, but they do not skip a job.
+flags:
+  - The ad is more than 30 days old.
+  - The contract has an end date.
+  - A recruiter does not name the client. The best verdict is then Maybe.
+
+limits:
+  new_ads_per_run: 25
+  linkedin_ads_per_run: 25

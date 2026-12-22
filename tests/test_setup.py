@@ -31,7 +31,7 @@ def test_every_skill_is_installed(home):
 
 
 @pytest.mark.parametrize("file", [
-    "config.json", "triage/profile.md", "triage/sources.json", "research/work-inventory.md",
+    "profile.yaml", "search.yaml", "settings.yaml", "sources.json", "research/work-inventory.md",
     "study/study-plan.md", "docs/sheet-layout.md", "docs/study-tracker-layout.md", "tools/read_projects.py"])
 def test_every_file_is_in_its_place(home, file):
     assert (home / "job-search" / file).is_file()
@@ -41,6 +41,16 @@ def test_the_installed_scripts_start(home):
     for script in ("triage/fetch_jobs.py", "tools/read_projects.py"):
         result = run(home, script, "--help")
         assert result.returncode == 0, result.stderr
+
+
+def test_the_script_uses_the_home_of_the_user():
+    """The installed script can be a link into a clone. It must not write personal data there."""
+    code = "import fetch_jobs; print(fetch_jobs.HOME)"
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "job-search/triage"), "HOME": "/somewhere"}
+    env.pop("JOB_SEARCH_HOME", None)
+    for extra, expected in (({}, "/somewhere/job-search"), ({"JOB_SEARCH_HOME": "/other"}, "/other")):
+        out = subprocess.run([sys.executable, "-c", code], env={**env, **extra}, text=True, capture_output=True)
+        assert out.stdout.strip() == expected, out.stderr
 
 
 def test_the_installed_script_finds_duplicates(home):

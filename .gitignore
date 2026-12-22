@@ -4,6 +4,13 @@ state/
 logs/
 config.json
 profile.md
+profile.yaml
+search.yaml
+settings.yaml
+answers.yaml
+study-rules.md
+slips.md
+private-words.txt
 sources.json
 .coverage
 .pytest_cache/

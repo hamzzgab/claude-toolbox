@@ -11,10 +11,11 @@ People copy these files to their computers. The setup skill does this for them.
 | `skills/<name>/` | `~/.claude/skills/<name>/` |
 | `scheduled-tasks/<name>/SKILL.md` | A scheduled task in the Claude app |
 | `job-search/triage/fetch_jobs.py` | `~/job-search/triage/` |
-| `job-search/triage/sources.example.json` | `~/job-search/triage/sources.json` |
+| `job-search/triage/sources.example.json` | `~/job-search/sources.json` |
 | `job-search/tools/*.py` | `~/job-search/tools/` |
-| `job-search/config.example.json` | `~/job-search/config.json` |
-| `job-search/templates/profile.example.md` | `~/job-search/triage/profile.md` |
+| `job-search/templates/profile.example.yaml` | `~/job-search/profile.yaml` |
+| `job-search/templates/search.example.yaml` | `~/job-search/search.yaml` |
+| `job-search/templates/settings.example.yaml` | `~/job-search/settings.yaml` |
 | `job-search/templates/work-inventory.example.md` | `~/job-search/research/work-inventory.md` |
 | `job-search/templates/study-plan.example.md` | `~/job-search/study/study-plan.md` |
 | `job-search/*-layout.md` | `~/job-search/docs/` |
@@ -24,7 +25,23 @@ People copy these files to their computers. The setup skill does this for them.
 
 This repository is public. Do not commit the name, email address, employer, city, Sheet ID or resume of a user. Use placeholders such as `<city>` in the example files.
 
-The tests find email addresses, Sheet IDs and home folder paths. They cannot find names, employers or cities. Search for those before you push.
+The tests find email addresses, Sheet IDs and home folder paths. They cannot find names, employers or cities. The private word check does that.
+
+The skills are the same for all users. Put a rule that is for one person in that person's files, not in a skill.
+
+### Private word check
+
+A git hook reads your list of private words and stops a push that adds one of them. The list stays on your computer. Turn on the hook one time for each clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Then write the list in `~/job-search/private-words.txt`, with one word or phrase on each line. Add your name, city, employers and schools. The check ignores capital letters, and it finds complete words only.
+
+To check all files at any time, run `python3 scripts/check_private_words.py --all`.
+
+The hook reads the new lines, file names and commit messages of each commit. It does not read the text of a pull request, so check that yourself.
 
 ## Scope
 
@@ -55,7 +72,8 @@ The scripts must work with Python 3.9.
 
 - The `Runs` tab is the write lock. Do not sort it, and do not delete its rows.
 - Each run must hold the lock before it writes to a different tab.
-- All scores come from `profile.md`. Keep the section names in the template, because the skill uses them.
+- All scores come from `profile.yaml` and `search.yaml`. Keep the field names in the templates, because the skills use them.
+- The scripts do not read YAML, because the Python standard library cannot. Claude reads those files.
 - `fetch_jobs.py` does not use a model. It gets locations, job titles and searches from `sources.json`.
 - `fetch_jobs.py` must have a `--seen` file that is less than 30 minutes old.
 

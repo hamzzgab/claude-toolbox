@@ -5,6 +5,7 @@ import subprocess
 import xml.dom.minidom
 
 import pytest
+import yaml
 
 from conftest import ROOT
 
@@ -40,11 +41,28 @@ def test_example_sources_have_what_the_script_reads():
     assert {"queries", "location", "geo_id", "pages", "max_ads"} <= cfg["linkedin"].keys()
 
 
-def test_example_config_has_every_field_the_skills_name():
-    cfg = json.loads((ROOT / "job-search/config.example.json").read_text())
+def test_examples_have_every_field_the_skills_name():
+    """A skill names a field as `verdicts.apply`. The first part must be in a YAML example, and so must the rest."""
+    examples = {}
+    for path in (ROOT / "job-search/templates").glob("*.example.yaml"):
+        examples.update(yaml.safe_load(path.read_text()))
     text = "\n".join(f.read_text() for f in SKILLS)
-    used = set(re.findall(r"`(\w+_(?:sheet_id|marker|line|url|pdf_name))`", text))
-    assert used and used <= cfg.keys()
+    used = {u for u in re.findall(r"`([a-z_]+(?:\.[a-z_]+)+)`", text) if u.split(".")[0] in examples}
+    assert {"sheets.application_tracker.id", "sheets.study_tracker.id", "files.inventory"} <= used
+    for field in used:
+        value = examples
+        for part in field.split("."):
+            assert part in value, field
+            value = value[part]
+
+
+def test_example_rules_add_up():
+    rules = yaml.safe_load((ROOT / "job-search/templates/search.example.yaml").read_text())
+    assert sum(part["weight"] for part in rules["scoring"].values()) == 100
+    assert all({"name", "score", "label", "fails_if"} <= gate.keys() for gate in rules["gates"])
+    skill = (ROOT / "skills/job-triage/SKILL.md").read_text()
+    for label in [gate["label"] for gate in rules["gates"]] + [rules["verdicts"]["stretch"]["over_limit_label"]]:
+        assert f"`{label}`" in skill
 
 
 @pytest.mark.parametrize("path", MARKDOWN, ids=name)

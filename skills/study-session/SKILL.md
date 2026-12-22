@@ -5,7 +5,9 @@ description: Run your daily interview-study session from the Study Tracker Googl
 
 # Study session
 
-Sheet: the Study Tracker, id `study_tracker_sheet_id` in `~/job-search/config.json` (Google Sheets connector). Layout: `~/job-search/docs/study-tracker-layout.md`. Plan: `~/job-search/study/study-plan.md`. Coaching, grading and the logging rules live in the `interview-coach` skill; follow its **Files and logging** section exactly.
+Sheet: the Study Tracker, id `sheets.study_tracker.id` in `~/job-search/settings.yaml` (Google Sheets connector). Layout: `~/job-search/docs/study-tracker-layout.md`. Plan: `~/job-search/study/study-plan.md`. Coaching, grading and the logging rules live in the `interview-coach` skill; follow its **Files and logging** section exactly.
+
+**Your own rules:** if `~/job-search/study-rules.md` exists, read it before step 1. It wins over this skill on tabs, cells, formulas, logging and the check-in.
 
 ## Steps
 1. **Read** the `Plan` rows for today, the `Log` (to find reviews due: rows whose `Next review` is today or earlier and not `Done`), the `Problems` tab (next problems), and the `Interviews` tab. Also read `study-plan.md` for the priorities.

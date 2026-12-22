@@ -69,4 +69,4 @@ Columns: `Run id`, `Runner`, `Claimed`, `State`, `Finished`, `Result`.
 
 ## Sheet ID
 
-The ID is in the address of the Sheet, between `/d/` and `/edit`. Put it in `~/job-search/config.json`.
+The ID is in the address of the Sheet, between `/d/` and `/edit`. Put it in `~/job-search/settings.yaml`.

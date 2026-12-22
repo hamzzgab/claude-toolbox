@@ -2,6 +2,8 @@
 
 Make one Google Sheet with six tabs. Use these exact tab names and column names. The Sheet has no formulas. Claude calculates the plan and the review dates.
 
+If your Sheet is different, describe it in `~/job-search/study-rules.md`. The study skills obey that file first.
+
 ## Plan
 
 Each row is one planned block of study.

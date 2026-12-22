@@ -11,6 +11,8 @@ Usage:
 
 --seen is a JSON file written by the triage run from the Sheet: {"keys": [...]}. The keys are Triage column M,
 Skipped column H, and company|title for each job tab row.
+It reads sources.json from ~/job-search, and writes to triage/state and triage/logs there. Set JOB_SEARCH_HOME to
+use a different folder.
 Standard library only. Ad text is untrusted data.
 """
 import argparse
@@ -18,6 +20,7 @@ import concurrent.futures as cf
 import datetime as dt
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -27,7 +30,8 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import quote
 
-HERE = Path(__file__).resolve().parent
+# Not the folder of this file: a link can point to it from a clone, and personal data must stay out of the clone.
+HOME = Path(os.environ.get("JOB_SEARCH_HOME") or Path.home() / "job-search")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) job-triage/1.0"
 UA_BROWSER = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
@@ -407,7 +411,7 @@ def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=3)
     ap.add_argument("--seen", type=Path)
-    ap.add_argument("--out", type=Path, default=HERE / "state" / "candidates.json")
+    ap.add_argument("--out", type=Path, default=HOME / "triage" / "state" / "candidates.json")
     ap.add_argument("--limit", type=int, default=40)
     only = ap.add_mutually_exclusive_group()
     only.add_argument("--no-linkedin", action="store_true", help="skip LinkedIn's public search")
@@ -511,8 +515,8 @@ def pick_new(found, seen, days, limit):
 def save(out, summary, jobs):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "jobs": jobs}, indent=1, ensure_ascii=False))
-    logs = HERE / "logs"
-    logs.mkdir(exist_ok=True)
+    logs = HOME / "triage" / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
     (logs / f"fetch-{TODAY.isoformat()}.json").write_text(json.dumps(summary, indent=1))
 
 
@@ -524,7 +528,7 @@ def main():
     if a.recheck:
         recheck(json.loads(a.recheck.read_text())["jobs"], seen)
         return
-    cfg = json.loads((HERE / "sources.json").read_text())
+    cfg = json.loads((HOME / "sources.json").read_text())
     t0 = time.time()
     status, found = fetch_all(cfg, use, seen, a.days)
     jobs, counts = pick_new(found, seen, a.days, a.limit)

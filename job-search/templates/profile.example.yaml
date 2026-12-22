@@ -1,0 +1,43 @@
+# Who you are and what you can honestly claim. Copy to ~/job-search/profile.yaml and keep it private.
+# Replace each <placeholder>. Keep the names of the fields: the skills use them.
+
+name: "<your name>"
+location: "<city, country>"
+
+work_authorization:
+  country: "<country>"
+  permit: "<citizen, or the permit type>"
+  valid_until: "<YYYY-MM, or empty>"
+  sponsorship_needed: false
+
+languages: ["<language that you can work in>"]
+
+experience:
+  years_total: 0
+  roles:
+    - employer: "<employer>"
+      title: "<title>"
+      start: "<YYYY-MM>"
+      end: present
+
+education:
+  - degree: "<degree and subject>"
+    school: "<school>"
+    year: 2020
+
+skills:
+  # Counts 1 in must-have coverage: tools that you used in production for months.
+  strong:
+    - "<tool>"
+  # Counts 1, unless a note says otherwise: tools that you used less, or a long time ago.
+  moderate:
+    - name: "<tool>"
+      note: "<optional limit, for example: only from university. Counts 0.5.>"
+  # Counts 0.5. The skills claim it only with the words in "say".
+  thin:
+    - name: "<tool>"
+      say: "<the only sentence that you can truthfully say>"
+      never_say: ["<a claim that is too strong>"]
+  # Counts 0. Always a gap, even when the ad requires it.
+  never_claim:
+    - "<tool or subject that you did not use>"

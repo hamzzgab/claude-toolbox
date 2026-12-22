@@ -1,5 +1,0 @@
-{
-  "application_tracker_sheet_id": "<ID from the Application Tracker address>",
-  "study_tracker_sheet_id": "<ID from the Study Tracker address, or empty>",
-  "timezone": "<for example Europe/London>"
-}

@@ -1,0 +1,29 @@
+# Where things are. Copy to ~/job-search/settings.yaml. Keep the names of the fields: the skills use them.
+
+timezone: "<for example Europe/London>"
+
+sheets:
+  application_tracker:
+    id: "<ID from the Application Tracker address>"
+    tab_ids: {}               # optional, for example {Triage: 123, Skipped: 456}
+  study_tracker:
+    id: "<ID from the Study Tracker address, or empty>"
+
+# The resume versions that you have. job-triage writes label_in_sheet in the Resume column.
+resumes:
+  main:
+    label_in_sheet: Main
+    use_for: "<type of job>"
+
+# The scheduled runs. "name" goes in the Runs tab, so each run needs a different one.
+runs:
+  local:
+    name: local
+    sources: [greenhouse, lever, ashby, amazon, workday, linkedin]
+    must_work: [linkedin]     # the run tries again later in the day if one of these fails
+    gmail: false              # true: also update job statuses from Gmail
+
+# Files with the facts about your work. The paths start in ~/job-search.
+files:
+  inventory: research/work-inventory.md
+  stories: ""                 # optional: story notes with corrections. Corrections win over the inventory.

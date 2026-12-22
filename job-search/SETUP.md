@@ -56,11 +56,12 @@ Run these commands in the folder of this repository.
 ```bash
 mkdir -p ~/job-search/{triage/state,triage/logs,research,study,tools,docs} ~/.claude/skills
 cp job-search/triage/fetch_jobs.py ~/job-search/triage/
-cp job-search/triage/sources.example.json ~/job-search/triage/sources.json
+cp job-search/triage/sources.example.json ~/job-search/sources.json
 cp job-search/tools/*.py ~/job-search/tools/
-cp job-search/config.example.json ~/job-search/config.json
 cp job-search/*-layout.md ~/job-search/docs/
-cp job-search/templates/profile.example.md ~/job-search/triage/profile.md
+cp job-search/templates/profile.example.yaml ~/job-search/profile.yaml
+cp job-search/templates/search.example.yaml ~/job-search/search.yaml
+cp job-search/templates/settings.example.yaml ~/job-search/settings.yaml
 cp job-search/templates/work-inventory.example.md ~/job-search/research/work-inventory.md
 cp job-search/templates/study-plan.example.md ~/job-search/study/study-plan.md
 cp -R skills/* ~/.claude/skills/
@@ -70,7 +71,16 @@ cp -R skills/* ~/.claude/skills/
 
 ### 2. Complete your files
 
-Replace each `<placeholder>` in the files that you copied. If you do not want a source in `sources.json`, delete it. Start with `profile.md`, because all scores come from it. Put a tool in "Never claim" if you cannot answer questions about it.
+Replace each `<placeholder>` in the files that you copied. If you do not want a source in `sources.json`, delete it.
+
+| File | Contents |
+|---|---|
+| `profile.yaml` | Your experience, and the skills that you can claim |
+| `search.yaml` | The jobs that you want, the scoring rules and the daily limits |
+| `settings.yaml` | Your time zone, Sheet IDs, resume names and scheduled runs |
+| `sources.json` | The companies, job boards and title filters |
+
+Start with `profile.yaml` and `search.yaml`, because all scores come from them. Put a tool in `never_claim` if you cannot answer questions about it. Do not change the names of the fields.
 
 In `sources.json`, get the `geo_id` from LinkedIn. Search for jobs in your area, then copy the number after `geoId=` in the address bar.
 
@@ -86,7 +96,7 @@ The output shows the number of new jobs and the sources that failed.
 
 ### 4. Make the Sheets
 
-Make the Application Tracker from [sheet-layout.md](sheet-layout.md). If you want to study, also make the Study Tracker from [study-tracker-layout.md](study-tracker-layout.md). Put the two Sheet IDs in `config.json`.
+Make the Application Tracker from [sheet-layout.md](sheet-layout.md). If you want to study, also make the Study Tracker from [study-tracker-layout.md](study-tracker-layout.md). Put the two Sheet IDs in `settings.yaml`.
 
 ### 5. Prepare Gmail
 
@@ -117,8 +127,17 @@ Type `/job-triage --limit 5 --no-gmail`. Make sure that the Sheet has new rows, 
 | The script tells you that the `--seen` file is missing or old | Make the file again (step 3) |
 | LinkedIn shows `partial` or `FAILED` | Wait for the next run, or connect Claude in Chrome |
 | Claude cannot read the Sheet | Turn on the Google Sheets connector |
-| A score is wrong | Correct `profile.md` |
+| A score is wrong | Correct `search.yaml` or `profile.yaml` |
 
 ## Keep your data private
 
 Your data stays in `~/job-search/` and in your Google account. Claude reads it when a skill runs. Do not put `~/job-search/` in a public repository.
+
+If you change this repository and push it, first turn on the [private word check](../AGENTS.md#private-word-check).
+
+## Optional files
+
+- `~/job-search/study-rules.md` contains your own study rules. The study skills obey it first.
+- `~/job-search/slips.md` contains the mistakes that you repeat. `interview-coach` makes it for you.
+
+To use a folder that is not `~/job-search`, set `JOB_SEARCH_HOME`. The script and `job-triage` read it. Scheduled cloud runs need this.

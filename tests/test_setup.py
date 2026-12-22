@@ -38,7 +38,7 @@ def test_every_file_is_in_its_place(home, file):
 
 
 def test_the_installed_scripts_start(home):
-    for script in ("triage/fetch_jobs.py", "tools/read_projects.py"):
+    for script in ("triage/fetch_jobs.py", "triage/sheet_check.py", "tools/read_projects.py"):
         result = run(home, script, "--help")
         assert result.returncode == 0, result.stderr
 

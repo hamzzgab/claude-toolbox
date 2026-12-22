@@ -55,7 +55,7 @@ Run these commands in the folder of this repository.
 
 ```bash
 mkdir -p ~/job-search/{triage/state,triage/logs,research,study,tools,docs} ~/.claude/skills
-cp job-search/triage/fetch_jobs.py ~/job-search/triage/
+cp job-search/triage/*.py ~/job-search/triage/
 cp job-search/triage/sources.example.json ~/job-search/sources.json
 cp job-search/tools/*.py ~/job-search/tools/
 cp job-search/*-layout.md ~/job-search/docs/

@@ -10,7 +10,7 @@ This task is tried up to three times a day (for example 09:30, 13:30 and 18:30),
 First, before anything else: read `Runs!A1:F5000` in the tracker Sheet (the id is `sheets.application_tracker.id` in `settings.yaml`). If a row from today with this run's `name` has State `done` and its Result starts with `ok`, stop at once and reply only "Already done today". This check replaces the skill's duplicate-run guard (Step 0.5), so skip that one. If the earlier attempt failed or LinkedIn was blocked, carry on: this is the retry.
 
 Then follow the skill:
-- Step 0: write seen.json from the Sheet.
+- Step 0: write seen.json from the Sheet with `sheet_check.py seen`.
 - Step 2: run in the background `caffeinate -i python3 ~/job-search/triage/fetch_jobs.py --days 3 --sources <sources, with commas> --seen ~/job-search/triage/state/seen.json` (on Linux or Windows leave out `caffeinate -i`). If LinkedIn is FAILED or partial and Claude in Chrome is available, use the skill's Chrome fallback through one cheaper-model subagent.
 - Steps 3 and 4: gate and score strictly, using the daily limits in `search.yaml`. They count across all runs.
 - Write lock, then Step 1 and Step 5. Skip Step 6 if this run has `gmail: false`.

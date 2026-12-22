@@ -39,7 +39,25 @@ TODAY = dt.date.today()
 DESC_MAX = 7000
 
 
-def http(url, data=None, timeout=20, tries=3):
+LONG_WAIT = 300  # most seconds one run may spend on long rate-limit waits
+WAITED = {"long": 0}
+
+
+def retry_wait(e, attempt, long_wait):
+    """Seconds to wait before retrying an HTTP error, or None to give up.
+    long_wait is for Workday job lists: 4 s is too little there after a 429, so wait for Retry-After
+    (at most 60 s), or 20 s, then 40 s. Single ads keep the short waits, because there can be many of them."""
+    if e.code != 429 or not long_wait:
+        return 4 * (attempt + 1)
+    after = str((e.headers or {}).get("Retry-After", "")).strip()
+    wait = min(int(after), 60) if after.isdigit() else 20 * (attempt + 1)
+    if WAITED["long"] + wait > LONG_WAIT:
+        return None
+    WAITED["long"] += wait
+    return wait
+
+
+def http(url, data=None, timeout=20, tries=3, long_wait=False):
     """GET (or POST JSON) with retries and backoff. Returns parsed JSON."""
     body = json.dumps(data).encode() if data is not None else None
     last = None
@@ -54,7 +72,12 @@ def http(url, data=None, timeout=20, tries=3):
             last = f"HTTP {e.code}"
             if e.code not in (429, 500, 502, 503, 504):
                 break
-            time.sleep(4 * (attempt + 1))
+            if attempt + 1 == tries:  # no point waiting after the last try
+                break
+            wait = retry_wait(e, attempt, long_wait)
+            if wait is None:
+                break
+            time.sleep(wait)
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ConnectionError,
                 HTTPException) as e:  # HTTPException: the download was cut off
             last = type(e).__name__
@@ -195,7 +218,7 @@ def workday(w, cfg, days):
     base = f"https://{w['tenant']}.{w['wd']}.myworkdayjobs.com"
     api = f"{base}/wday/cxs/{w['tenant']}/{w['site']}"
     d = http(f"{api}/jobs", {"appliedFacets": {}, "limit": 20, "offset": 0,
-                             "searchText": cfg.get("workday_search_text", "engineer")}, tries=2)
+                             "searchText": cfg.get("workday_search_text", "engineer")}, tries=3, long_wait=True)
     out = []
     for j in d.get("jobPostings", []):
         loc = j.get("locationsText", "")
@@ -481,7 +504,7 @@ def fetch_all(cfg, use, seen, days):
     status, found = {}, []
     with cf.ThreadPoolExecutor(max_workers=12) as ex:
         futs = {ex.submit(fn, *args): name for name, fn, args in board_tasks(cfg, use, seen, days)}
-        failed = fetch_workday(cfg.get("workday", []) if "workday" in use else [], cfg, days, status, found, pause=3)
+        failed = fetch_workday(cfg.get("workday", []) if "workday" in use else [], cfg, days, status, found, pause=8)
         for f in cf.as_completed(futs):
             name = futs[f]
             try:

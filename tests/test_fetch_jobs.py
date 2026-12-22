@@ -21,6 +21,7 @@ def isolated(monkeypatch):
     monkeypatch.setattr(fj.time, "sleep", lambda s: None)
     fj.NOTES.clear()
     fj.WORKDAY_API.clear()
+    fj.WAITED["long"] = 0
 
     def no_network(*a, **k):
         raise AssertionError("a test tried to use the network")
@@ -69,6 +70,57 @@ def test_http_retries_a_rate_limit_then_succeeds(monkeypatch):
     calls = replies(monkeypatch, http_error(429), b'{"ok": 1}')
     assert fj.http("https://example.com") == {"ok": 1}
     assert len(calls) == 2
+
+
+def rate_limited(retry_after):
+    return urllib.error.HTTPError("https://example.com", 429, "slow down", {"Retry-After": retry_after}, None)
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    out = []
+    monkeypatch.setattr(fj.time, "sleep", out.append)
+    return out
+
+
+def test_long_wait_follows_retry_after_up_to_a_minute(monkeypatch, waits):
+    replies(monkeypatch, rate_limited("30"), rate_limited("3600"), b'{"ok": 1}')
+    assert fj.http("https://example.com", long_wait=True) == {"ok": 1}
+    assert waits == [30, 60]
+
+
+def test_long_wait_backs_off_and_skips_the_last_wait(monkeypatch, waits):
+    replies(monkeypatch, http_error(429), http_error(429), http_error(429))
+    with pytest.raises(RuntimeError, match="HTTP 429"):
+        fj.http("https://example.com", long_wait=True)
+    assert waits == [20, 40]
+
+
+def test_single_ads_keep_the_short_waits(monkeypatch, waits):
+    replies(monkeypatch, rate_limited("60"), http_error(503), b'{"ok": 1}')
+    assert fj.http("https://example.com") == {"ok": 1}
+    assert waits == [4, 8]
+
+
+def test_long_waits_stop_at_the_limit_for_the_run(monkeypatch, waits):
+    fj.WAITED["long"] = fj.LONG_WAIT - 30
+    calls = replies(monkeypatch, http_error(429), http_error(429))
+    with pytest.raises(RuntimeError, match="HTTP 429"):
+        fj.http("https://example.com", long_wait=True)
+    assert waits == [20] and len(calls) == 2
+
+
+def test_workday_uses_long_waits_for_the_job_list_only(monkeypatch, cfg):
+    seen = []
+
+    def fake(url, data=None, **k):
+        seen.append(k.get("long_wait", False))
+        return {"jobPostings": [{"title": "Engineer", "postedOn": "Posted Today", "externalPath": "/job/x_1",
+                                 "locationsText": "Springfield"}]} if data else {}
+
+    monkeypatch.setattr(fj, "http", fake)
+    fj.workday({"tenant": "t", "wd": "wd1", "site": "s", "company": "T"}, cfg, 3)
+    assert seen == [True, False]
 
 
 def test_http_does_not_retry_a_missing_page(monkeypatch):
@@ -197,7 +249,7 @@ def workday_ad(**kw):
 def test_workday_uses_the_configured_search_text(monkeypatch, cfg):
     sent = []
 
-    def fake(url, data=None, tries=3):
+    def fake(url, data=None, **k):
         if data is not None:
             sent.append(data["searchText"])
             return {"jobPostings": [workday_ad(), workday_ad(postedOn="Posted 30+ Days Ago"),
@@ -212,7 +264,7 @@ def test_workday_uses_the_configured_search_text(monkeypatch, cfg):
 
 
 def test_workday_keeps_an_unread_ad_and_drops_other_places(monkeypatch, cfg):
-    def fake(url, data=None, tries=3):
+    def fake(url, data=None, **k):
         if data is not None:
             return {"jobPostings": [workday_ad(locationsText="Springfield"), workday_ad(locationsText="Shelbyville")]}
         raise RuntimeError("HTTP 429")

@@ -398,31 +398,38 @@ def norm(part):
 def parse_key(k):
     parts = (k or "").split("|")
     co = norm(parts[0]) if parts else ""
-    return {"co": co.split("-")[0] if co else "", "title": norm(parts[1]) if len(parts) > 1 else "",
+    return {"co": re.sub(r"^the-|-(inc|ltd|llc|gmbh)$", "", co), "title": norm(parts[1]) if len(parts) > 1 else "",
             "id": norm(parts[2]) if len(parts) > 2 else ""}
 
 
 def load_seen(path):
     """Seen file: {"keys": ["company|title|id", ...]} built from the Triage, Skipped and job tabs."""
     if not path or not path.exists():
-        return {"ids": set(), "pairs": []}
+        return {"ids": set(), "posts": []}
     keys = [parse_key(k) for k in json.loads(path.read_text()).get("keys", [])]
-    return {"ids": {k["id"] for k in keys if k["id"]}, "pairs": [(k["co"], k["title"]) for k in keys if k["title"]]}
+    return {"ids": {k["id"] for k in keys if k["id"]}, "posts": [k for k in keys if k["title"]]}
+
+
+def alike(a, b):
+    """The same, or one starts with the words of the other: "amazon" and "amazon-web-services", "r-12" and "r-12-1"."""
+    return a == b or a.startswith(b + "-") or b.startswith(a + "-")
+
+
+def two_ads(a, b):
+    """True if both ids come from the company's own job board: it can have many "Senior Software Engineer" ads.
+    The key does not name the board, but LinkedIn ids have 10 digits. LinkedIn shows the ads of other boards and
+    gives a repeated ad a new id, so there the title decides."""
+    linkedin = any(re.fullmatch(r"\d{10}", i) for i in (a, b))
+    return bool(a and b) and not linkedin and not alike(a, b)
 
 
 def is_seen(j, seen):
-    """Same posting id, or same company (first word) and the same or a containing title.
-    Key formats in the Sheet vary ("amazon-web-services--aws-" vs "amazon"), so match loosely."""
+    """Same posting id, or same company and title, unless the ids show two ads on one job board."""
     k = parse_key(j["key"])
     if k["id"] and k["id"] in seen["ids"]:
         return True
-    for co, title in seen["pairs"]:
-        if co != k["co"]:
-            continue
-        if title == k["title"] or (min(len(title), len(k["title"])) >= 15
-                                    and (title.startswith(k["title"]) or k["title"].startswith(title))):
-            return True
-    return False
+    return any(p["title"] == k["title"] and alike(p["co"], k["co"]) and not two_ads(p["id"], k["id"])
+               for p in seen["posts"])
 
 
 # ---------- main ----------
@@ -460,14 +467,14 @@ def require_fresh_seen(path):
 
 def recheck(jobs, seen):
     """Run while holding the Sheet lock: another run may have added rows since the fetch."""
-    kept = {"ids": set(seen["ids"]), "pairs": list(seen["pairs"])}
+    kept = {"ids": set(seen["ids"]), "posts": list(seen["posts"])}
     for j in jobs:
         dupe = is_seen(j, kept)
         print("DUPLICATE" if dupe else "NEW", j["key"])
         if not dupe:
             k = parse_key(j["key"])
             kept["ids"].add(k["id"])
-            kept["pairs"].append((k["co"], k["title"]))
+            kept["posts"].append(k)
 
 
 def board_tasks(cfg, use, seen, days):

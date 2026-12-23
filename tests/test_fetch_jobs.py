@@ -286,7 +286,7 @@ def test_linkedin_reads_matching_cards(monkeypatch, cfg):
     cards = (CARD.format(id=1, title="Engineer", place="Springfield") + CARD.format(id=1, title="Engineer", place="Springfield")
              + CARD.format(id=2, title="Engineer", place="Shelbyville") + CARD.format(id=3, title="Engineer", place="Springfield"))
     monkeypatch.setattr(fj, "http_text", lambda url: cards if "/search?" in url else AD)
-    jobs = fj.linkedin(cfg, {"ids": {"3"}, "pairs": []}, 1)
+    jobs = fj.linkedin(cfg, {"ids": {"3"}, "posts": []}, 1)
     assert [j["id"] for j in jobs] == ["1"]
     assert "Level: Mid" in jobs[0]["description"] and "The body" in jobs[0]["description"]
 
@@ -295,7 +295,7 @@ def test_linkedin_stops_at_the_ad_limit(monkeypatch, cfg):
     cfg["linkedin"]["max_ads"] = 1
     cards = "".join(CARD.format(id=i, title=f"Engineer {i}", place="Springfield") for i in range(3))
     monkeypatch.setattr(fj, "http_text", lambda url: cards if "/search?" in url else "")
-    [j] = fj.linkedin(cfg, {"ids": set(), "pairs": []}, 3)
+    [j] = fj.linkedin(cfg, {"ids": set(), "posts": []}, 3)
     assert j["needs_fetch"]
 
 
@@ -304,7 +304,7 @@ def test_linkedin_block_is_reported_as_partial(monkeypatch, cfg):
         raise http_error(429)
 
     monkeypatch.setattr(fj, "http_text", blocked)
-    assert fj.linkedin(cfg, {"ids": set(), "pairs": []}, 3) == []
+    assert fj.linkedin(cfg, {"ids": set(), "posts": []}, 3) == []
     assert fj.NOTES["linkedin"].startswith("partial")
 
 
@@ -416,19 +416,30 @@ def seen_file(tmp_path, keys=()):
     return p
 
 
-@pytest.mark.parametrize("key,dupe", [
-    ("other|other|42", True),                       # same posting id
-    ("acme-ltd|platform-engineer-ii|9", True),      # same company, title contains the seen one
-    ("acme|engineer|9", False),                     # short titles must match exactly
-    ("globex|platform-engineer|9", False),          # another company
+@pytest.mark.parametrize("old,new,dupe", [
+    ("acme|platform-engineer|42", "other|other|42", True),                      # same posting id
+    ("acme|platform-engineer|42", "acme-ltd|platform-engineer|4400000001", True),  # one job on two boards
+    ("acme|platform-engineer|4400000001", "acme|platform-engineer|4400000002", True),  # LinkedIn repeats an ad
+    ("acme|platform-engineer", "acme|platform-engineer|9", True),               # the seen row has no id
+    ("the-acme-shop|engineer|42", "acme-shop|engineer|4400000001", True),
+    ("acme|platform-engineer|8300001", "acme|platform-engineer|8300002", False),  # two teams on one board
+    ("acme|platform-engineer|r9999", "acme|platform-engineer|r10000", False),   # the ids of a board get longer
+    ("acme|platform-engineer|r-12", "acme|platform-engineer|r-12-1", True),     # Workday's two forms of one id
+    ("acme-inc|platform-engineer|42", "acme-ltd|platform-engineer|4400000001", True),
+    ("acme|platform-engineer|42", "acme|platform-engineer-payments|4400000001", False),
+    ("acme|platform-engineer-payments|42", "acme|platform-engineer|4400000001", False),
+    ("acme|platform-engineer|42", "globex|platform-engineer|4400000001", False),
+    ("new-york-shop|engineer|42", "new-relish|engineer|4400000001", False),     # only the first word is the same
+    ("the-acme-shop|engineer|42", "the-globex-shop|engineer|4400000001", False),
+    ("acme|engineer|42", "acmeshop|engineer|4400000001", False),
 ])
-def test_is_seen(tmp_path, key, dupe):
-    seen = fj.load_seen(seen_file(tmp_path, ["acme|platform-engineer|42"]))
-    assert fj.is_seen({"key": key}, seen) is dupe
+def test_is_seen(tmp_path, old, new, dupe):
+    seen = fj.load_seen(seen_file(tmp_path, [old]))
+    assert fj.is_seen({"key": new}, seen) is dupe
 
 
 def test_load_seen_without_a_file(tmp_path):
-    assert fj.load_seen(tmp_path / "missing.json") == {"ids": set(), "pairs": []}
+    assert fj.load_seen(tmp_path / "missing.json") == {"ids": set(), "posts": []}
 
 
 # ---------- main ----------

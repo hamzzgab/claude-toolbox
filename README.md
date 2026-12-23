@@ -4,7 +4,10 @@ These skills find jobs and score them against your real experience. They also he
 
 The tools use only facts that you confirmed. They do not invent facts. You choose the jobs, and you write and send every application.
 
-![Four steps: find jobs, you choose, you apply, practise for the interview](docs/four-steps.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/four-steps-dark.svg">
+  <img alt="Four steps: find jobs, you choose, you apply, practise for the interview" src="docs/four-steps.svg">
+</picture>
 
 This repository contains no personal data. The setup skill asks you for your data. It keeps the data on your computer and in your own Google Sheets.
 
@@ -21,7 +24,10 @@ The setup skill can also read the projects that you select on your computer. It 
 
 ## How it works
 
-![Four rows: find jobs, apply, remember your work, and study for interviews](docs/how-it-works.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img alt="Four rows: find jobs, apply, remember your work, and study for interviews" src="docs/how-it-works.svg">
+</picture>
 
 Google Sheets is the database for your jobs and your study results. The jobs that you pick are the queue. The work inventory is a file on your computer with the facts that you confirmed.
 
@@ -38,7 +44,10 @@ Two scheduled tasks do the daily work. `job-triage-local` finds jobs and `sort-j
 
 ## Find jobs
 
-![A new job goes from the job sites, through a check and a score, to Good jobs or Skipped jobs](docs/job-triage.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/job-triage-dark.svg">
+  <img alt="A new job goes from the job sites, through a check and a score, to Good jobs or Skipped jobs" src="docs/job-triage.svg">
+</picture>
 
 The task removes a job if the location, the work permit, the language, the level or the technology is wrong. It gives each remaining job a score from 0 to 100. The score comes from your profile.
 

@@ -43,6 +43,10 @@ To check all files at any time, run `python3 scripts/check_private_words.py --al
 
 The hook reads the new lines, file names and commit messages of each commit. It does not read the text of a pull request, so check that yourself.
 
+## Images
+
+Each image in `docs/` has a dark copy, and the README shows the copy that matches the theme of the reader. Change only the light image, then run `python3 scripts/dark_images.py`. Do not edit a `-dark` file. A test fails if a copy is out of date.
+
 ## Scope
 
 This repository finds jobs, sorts job email and helps with study. The `mods` folder has general Claude Code tools. Do not add tools that write resumes, write application answers or complete application forms.

@@ -2,6 +2,7 @@ name: tests
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]  # "edited" checks a new title
   push:
     branches: [main]
 
@@ -56,10 +57,24 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The branch protection of main requires this job. It fails if any machine above did not pass.
+  title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/release.py check "$TITLE"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+
+  # The branch protection of main requires this job. It fails if any job above did not pass.
   tests:
-    needs: check
+    needs: [check, title]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.check.result }}" = success
+      - run: test "$CHECK" = success && test "$TITLE" = "$EXPECTED"
+        env:
+          CHECK: ${{ needs.check.result }}
+          TITLE: ${{ needs.title.result }}
+          EXPECTED: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}

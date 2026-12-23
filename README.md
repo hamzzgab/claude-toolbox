@@ -90,3 +90,7 @@ GitHub runs these checks on Linux for each pull request and after each merge. It
 - The commands in the setup guide must work in an empty home folder.
 
 [AGENTS.md](AGENTS.md) tells you how to run the checks.
+
+## License
+
+The license is [MIT](LICENSE). You can use, change and share these files if you keep the copyright notice.

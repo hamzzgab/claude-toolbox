@@ -90,7 +90,10 @@ def main(args):
     words = load_words(path) if path.is_file() else []
     if not words:
         print(f"Private word check: no words in {path}, so nothing was checked.", file=sys.stderr)
-        return 0
+        if args == ["--all"]:
+            return 0
+        print("Add your words to that file, one on each line, then push again.", file=sys.stderr)
+        return 1
     find = pattern(words)
     lines = tracked_lines() if args == ["--all"] else pushed_commits(sys.stdin.read(), args[1])
     hits = [f"  {place}: {m.group(0)}" for place, text in lines for m in find.finditer(plain(text))]

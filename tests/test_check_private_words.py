@@ -125,6 +125,12 @@ def test_all_files(repo, capsys):
     assert "b.txt:2: Springfield" in capsys.readouterr().err
 
 
+def test_no_list_stops_a_push(repo, monkeypatch, capsys):
+    (cpw.HOME / "private-words.txt").write_text("# no words yet\n")
+    assert push(repo, monkeypatch) == 1
+    assert "then push again" in capsys.readouterr().err
+
+
 def test_no_list_checks_nothing(repo, capsys):
     (cpw.HOME / "private-words.txt").unlink()
     assert cpw.main(["--all"]) == 0

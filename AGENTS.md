@@ -96,7 +96,7 @@ Write each pull request title as `type: what changes`, for example `fix: keep ad
 
 Put `!` after the type if users must change their files or settings, for example `feat!:`. Then 1.2.3 becomes 2.0.0.
 
-After a merge, `release.yml` makes the tag and the GitHub release. Do not make them yourself.
+After a merge, and only if the tests pass on `main`, the `release` job reads the titles of all merges since the last version. The largest change sets the number. Then it makes the tag and the GitHub release. Do not make them yourself.
 
 ## Job triage
 

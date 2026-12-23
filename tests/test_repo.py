@@ -32,6 +32,8 @@ def test_skill_header(path):
 def test_the_agent_that_reads_ads_can_only_read():
     header = yaml.safe_load((ROOT / "agents/ad-scorer.md").read_text().split("---\n")[1])
     assert (header["name"], header["tools"]) == ("ad-scorer", "Read")
+    # A cloud run finds an agent only if it is here when the session starts.
+    assert (ROOT / ".claude/agents/ad-scorer.md").resolve() == ROOT / "agents/ad-scorer.md"
 
 
 @pytest.mark.parametrize("path", [f for f in FILES if f.suffix in (".json", ".svg")], ids=name)

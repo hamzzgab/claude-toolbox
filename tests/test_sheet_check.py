@@ -64,11 +64,15 @@ def test_seen_prints_the_decisions_the_missing_order_and_the_daily_counts(run):
     assert "today: Apply 1, Stretch 1" in out
 
 
-def test_a_long_result_comes_from_its_own_file(run, tmp_path):
-    saved = tmp_path / "projects" / "p" / "s1" / "tool-results" / "t2.txt"
+@pytest.mark.parametrize("name,notice", [
+    ("t2.txt", "<persisted-output>"),
+    ("mcp-Sheets-get_values-ab1.txt", "Error: result (102,791 characters) exceeds maximum allowed tokens. Output has "
+     "been saved to /root/.claude/projects/p/s1/tool-results/mcp-Sheets-get_values-ab1.txt. Format: JSON")])
+def test_a_long_result_comes_from_its_own_file(run, tmp_path, name, notice):
+    saved = tmp_path / "projects" / "p" / "s1" / "tool-results" / name
     saved.parent.mkdir(parents=True)
     saved.write_text(json.dumps({"values": SKIPPED}))
-    run([*GOOD[:2], *read(2, "Skipped", [], content=lambda v: "<persisted-output>"), *GOOD[4:]])
+    run([*GOOD[:2], *read(2, "Skipped", [], content=lambda v: notice), *GOOD[4:]])
     assert "eel|engineer|5" in keys(tmp_path)
 
 

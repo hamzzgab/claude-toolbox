@@ -64,7 +64,9 @@ def values(block, path):
     content = block.get("content")
     if isinstance(content, list):
         content = "".join(p.get("text", "") for p in content)
-    saved = path.with_suffix("") / "tool-results" / f"{block['tool_use_id']}.txt"
+    # The name of that file is the id of the call, or the one that the result gives. Use only its last part.
+    named = re.search(r"saved to \S*/tool-results/([\w.-]+\.txt)", content or "")
+    saved = path.with_suffix("") / "tool-results" / (named[1] if named else f"{block['tool_use_id']}.txt")
     try:
         return json.loads(saved.read_text() if saved.exists() else content or "").get("values", [])
     except (ValueError, AttributeError):

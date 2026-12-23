@@ -214,7 +214,7 @@ def workday_posted(s):
     return TODAY - dt.timedelta(days=int(m.group(1))) if m else None
 
 
-def workday(w, cfg, days):
+def workday(w, cfg, seen, days):
     base = f"https://{w['tenant']}.{w['wd']}.myworkdayjobs.com"
     api = f"{base}/wday/cxs/{w['tenant']}/{w['site']}"
     d = http(f"{api}/jobs", {"appliedFacets": {}, "limit": 20, "offset": 0,
@@ -225,6 +225,9 @@ def workday(w, cfg, days):
         posted = workday_posted(j.get("postedOn"))
         if not title_ok(j.get("title"), cfg) or not posted or (TODAY - posted).days > days:
             continue
+        path_id = j["externalPath"].rsplit("_", 1)[-1]
+        if is_seen({"key": key(w["company"], j["title"], path_id)}, seen):  # each ad costs one more request
+            continue
         time.sleep(3)
         try:
             info = http(f"{api}{j['externalPath']}", tries=3).get("jobPostingInfo", {})
@@ -234,7 +237,7 @@ def workday(w, cfg, days):
         extra = " ".join(info.get("additionalLocations") or [])
         if not loc_ok(f"{loc} {extra}", cfg):
             continue
-        jid = info.get("jobReqId") or j["externalPath"].rsplit("_", 1)[-1]
+        jid = info.get("jobReqId") or path_id
         url = f"{base}/{w['site']}{j['externalPath']}"
         out.append(job("workday", w["company"], jid, j["title"], loc, posted,
                        url, info.get("jobDescription"), "Workday (account)"))
@@ -490,13 +493,13 @@ def board_tasks(cfg, use, seen, days):
     return tasks
 
 
-def fetch_workday(sites, cfg, days, status, found, pause, ok_note="", fail_note=""):
+def fetch_workday(sites, cfg, seen, days, status, found, pause, ok_note="", fail_note=""):
     """Workday rate-limits: one site at a time, with a pause. Returns the sites that failed."""
     failed = []
     for w in sites:
         name = f"workday:{w['tenant']}"
         try:
-            jobs = workday(w, cfg, days)
+            jobs = workday(w, cfg, seen, days)
             status[name] = f"ok {len(jobs)}{ok_note}"
             found += jobs
         except Exception as e:  # skip the site, keep going
@@ -511,7 +514,8 @@ def fetch_all(cfg, use, seen, days):
     status, found = {}, []
     with cf.ThreadPoolExecutor(max_workers=12) as ex:
         futs = {ex.submit(fn, *args): name for name, fn, args in board_tasks(cfg, use, seen, days)}
-        failed = fetch_workday(cfg.get("workday", []) if "workday" in use else [], cfg, days, status, found, pause=8)
+        failed = fetch_workday(cfg.get("workday", []) if "workday" in use else [], cfg, seen, days, status, found,
+                               pause=8)
         for f in cf.as_completed(futs):
             name = futs[f]
             try:
@@ -524,7 +528,7 @@ def fetch_all(cfg, use, seen, days):
     # The LinkedIn pass above takes minutes, which gives the rate limit time to clear.
     if failed:
         time.sleep(60)
-        fetch_workday(failed, cfg, days, status, found, 15, " (on retry)", " (after retry)")
+        fetch_workday(failed, cfg, seen, days, status, found, 15, " (on retry)", " (after retry)")
     return status, found
 
 

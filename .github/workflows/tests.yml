@@ -31,23 +31,39 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2  # The commit before, to see which files changed
+      - name: Look for a change of documents only
+        id: kind
+        run: |
+          if files=$(git diff --name-only --no-renames HEAD^1) && [ -n "$files" ] &&
+             ! grep -qvE '^docs/|\.md$|^LICENSE$' <<< "$files"; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A change of documents only needs one machine. The other one stops here.
       - uses: actions/setup-python@v6
+        if: steps.kind.outputs.docs != 'true' || matrix.python == '3.13'
         with:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - id: install
+        if: steps.kind.outputs.docs != 'true' || matrix.python == '3.13'
         run: pip install -r requirements-dev.txt
+      - name: Document checks (links, writing rules, personal data, setup commands)
+        if: steps.kind.outputs.docs == 'true' && matrix.python == '3.13'
+        run: pytest --no-cov tests/test_repo.py tests/test_setup.py tests/test_dark_images.py
       - name: Lint (ruff)
+        if: steps.kind.outputs.docs != 'true'
         run: ruff check --output-format=github .
       - name: Tests, clean install and coverage (at least 90%)
-        if: always() && steps.install.outcome == 'success'
+        if: always() && steps.install.outcome == 'success' && steps.kind.outputs.docs != 'true'
         run: pytest | tee "$RUNNER_TEMP/result.txt"
       - name: Function length (50 lines) and CRAP score (30)
-        if: always() && steps.install.outcome == 'success'
+        if: always() && steps.install.outcome == 'success' && steps.kind.outputs.docs != 'true'
         run: python scripts/check_functions.py coverage.json | tee "$RUNNER_TEMP/functions.txt"
       - name: Show the results on the run page
-        if: always() && steps.install.outcome == 'success'
+        if: always() && steps.install.outcome == 'success' && steps.kind.outputs.docs != 'true'
         run: |
           {
             echo '```'

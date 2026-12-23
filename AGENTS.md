@@ -70,6 +70,8 @@ python3 -m venv .venv
 .venv/bin/python scripts/check_functions.py coverage.json
 ```
 
+If a pull request changes only documents, GitHub runs only the document checks on one machine.
+
 The tests do not use the network. `pytest` fails if the coverage is less than 90%, and it writes `coverage.json`.
 
 `check_functions.py` fails if a function has more than 50 lines or a CRAP score of more than 30. If a function fails, divide it or add tests. Do not increase the limits.

@@ -99,7 +99,8 @@ jobs:
   # The titles of the pull requests since the last version set the next number. See AGENTS.md.
   release:
     needs: tests
-    if: github.event_name == 'push'
+    # Without always(), GitHub skips this job, because the title job before it does not run on main.
+    if: always() && github.event_name == 'push' && needs.tests.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

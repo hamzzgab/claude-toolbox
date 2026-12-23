@@ -24,9 +24,9 @@ def name(path):
 
 @pytest.mark.parametrize("path", SKILLS, ids=name)
 def test_skill_header(path):
-    header = path.read_text().split("---\n")[1]
-    assert re.search(r"^name: (.+)$", header, re.M).group(1) == path.parent.name
-    assert re.search(r"^description: \S", header, re.M)
+    header = yaml.safe_load(path.read_text().split("---\n")[1])
+    assert header["name"] == path.parent.name
+    assert header["description"]
 
 
 @pytest.mark.parametrize("path", [f for f in FILES if f.suffix in (".json", ".svg")], ids=name)

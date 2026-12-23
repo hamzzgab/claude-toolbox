@@ -81,7 +81,7 @@ You write and send each application. Set the Decision to `Apply` for a job that 
 
 ## Tests
 
-GitHub runs these checks on Linux for each pull request. It runs them again on Linux and macOS after each merge:
+GitHub runs these checks on Linux for each pull request and after each merge. It runs the tests on macOS one time each week:
 
 - `ruff` finds errors and incorrect style in the Python code.
 - The tests must pass, and they must cover at least 90% of the code.

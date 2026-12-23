@@ -398,7 +398,7 @@ def norm(part):
 def parse_key(k):
     parts = (k or "").split("|")
     co = norm(parts[0]) if parts else ""
-    return {"co": co[4:] if co.startswith("the-") else co, "title": norm(parts[1]) if len(parts) > 1 else "",
+    return {"co": re.sub(r"^the-|-(inc|ltd|llc|gmbh)$", "", co), "title": norm(parts[1]) if len(parts) > 1 else "",
             "id": norm(parts[2]) if len(parts) > 2 else ""}
 
 
@@ -410,17 +410,17 @@ def load_seen(path):
     return {"ids": {k["id"] for k in keys if k["id"]}, "posts": [k for k in keys if k["title"]]}
 
 
-def same_company(a, b):
-    """Names vary between sources ("amazon", "amazon-web-services"), so one may start with the other's words."""
+def alike(a, b):
+    """The same, or one starts with the words of the other: "amazon" and "amazon-web-services", "r-12" and "r-12-1"."""
     return a == b or a.startswith(b + "-") or b.startswith(a + "-")
 
 
 def two_ads(a, b):
-    """True if two different ids come from one job board: a company can have many "Senior Software Engineer" ads.
-    The key does not name the board, but each board has its own id length. LinkedIn ids have 10 digits, and
-    LinkedIn gives a repeated ad a new id, so there the title decides."""
-    linkedin = len(a) == 10 and a.isdigit()
-    return a != b and len(a) == len(b) and not linkedin
+    """True if both ids come from the company's own job board: it can have many "Senior Software Engineer" ads.
+    The key does not name the board, but LinkedIn ids have 10 digits. LinkedIn shows the ads of other boards and
+    gives a repeated ad a new id, so there the title decides."""
+    linkedin = any(re.fullmatch(r"\d{10}", i) for i in (a, b))
+    return bool(a and b) and not linkedin and not alike(a, b)
 
 
 def is_seen(j, seen):
@@ -428,7 +428,7 @@ def is_seen(j, seen):
     k = parse_key(j["key"])
     if k["id"] and k["id"] in seen["ids"]:
         return True
-    return any(p["title"] == k["title"] and same_company(p["co"], k["co"]) and not two_ads(p["id"], k["id"])
+    return any(p["title"] == k["title"] and alike(p["co"], k["co"]) and not two_ads(p["id"], k["id"])
                for p in seen["posts"])
 
 

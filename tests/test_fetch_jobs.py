@@ -423,6 +423,9 @@ def seen_file(tmp_path, keys=()):
     ("acme|platform-engineer", "acme|platform-engineer|9", True),               # the seen row has no id
     ("the-acme-shop|engineer|42", "acme-shop|engineer|4400000001", True),
     ("acme|platform-engineer|8300001", "acme|platform-engineer|8300002", False),  # two teams on one board
+    ("acme|platform-engineer|r9999", "acme|platform-engineer|r10000", False),   # the ids of a board get longer
+    ("acme|platform-engineer|r-12", "acme|platform-engineer|r-12-1", True),     # Workday's two forms of one id
+    ("acme-inc|platform-engineer|42", "acme-ltd|platform-engineer|4400000001", True),
     ("acme|platform-engineer|42", "acme|platform-engineer-payments|4400000001", False),
     ("acme|platform-engineer-payments|42", "acme|platform-engineer|4400000001", False),
     ("acme|platform-engineer|42", "globex|platform-engineer|4400000001", False),

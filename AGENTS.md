@@ -9,7 +9,7 @@ People copy these files to their computers. The setup skill does this for them.
 | In this repository | On the computer of the user |
 |---|---|
 | `skills/<name>/` | `~/.claude/skills/<name>/` |
-| `agents/<name>.md` | `~/.claude/agents/<name>.md` |
+| `agents/<name>.md`, with a link in `.claude/agents/` for cloud runs | `~/.claude/agents/<name>.md` |
 | `scheduled-tasks/<name>/SKILL.md` | A scheduled task in the Claude app |
 | `job-search/triage/*.py` | `~/job-search/triage/` |
 | `job-search/triage/sources.example.json` | `~/job-search/sources.json` |

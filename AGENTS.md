@@ -45,6 +45,8 @@ The hook reads the new lines, file names and commit messages of each commit. It 
 
 - The text of a pull request.
 - The name and email address of the commit author, and the message of a tag.
+- A name on two lines, if the push changes only one of the lines. It does find the name if both lines are new.
+- Letters with accents in a UTF-16 file.
 - Compressed text, for example in a PDF or DOCX file. It does read the name of the file.
 
 ## Images

@@ -21,7 +21,7 @@ It must have Python 3.9 or later.
 
 The mod reads the Claude Code transcripts in `~/.claude/projects`. It uses no network, and nothing leaves your computer.
 
-It writes one cache file in `~/.cache/claude-spend`. The cache contains token counts, session titles, folder paths and file names. For a shell command, it keeps only a short label such as `git commit`.
+It writes one cache file in the data folder that Claude Code gives to the mod. If there is no such folder, it uses `~/.cache/claude-spend`. The cache contains token counts, session titles, folder paths and file names. For a shell command, it keeps only a short label such as `git commit`.
 
 ## Prices
 

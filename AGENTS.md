@@ -37,11 +37,15 @@ A git hook reads your list of private words and stops a push that adds one of th
 git config core.hooksPath .githooks
 ```
 
-Then write the list in `~/job-search/private-words.txt`, with one word or phrase on each line. Add your name, city, employers and schools. The check ignores capital letters, and it finds complete words only.
+Then write the list in `~/job-search/private-words.txt`, with one word or phrase on each line. Add your name, city, employers and schools. The check ignores capital letters, and it finds complete words only. Add joined forms too, for example `janedoe` for Jane Doe. Without a list, the hook stops each push.
 
 To check all files at any time, run `python3 scripts/check_private_words.py --all`.
 
-The hook reads the new lines, file names and commit messages of each commit. It does not read the text of a pull request, so check that yourself.
+The hook reads the new lines, file names and commit messages of each commit. It does not read these, so check them yourself:
+
+- The text of a pull request.
+- The name and email address of the commit author, and the message of a tag.
+- Compressed text, for example in a PDF or DOCX file. It does read the name of the file.
 
 ## Images
 

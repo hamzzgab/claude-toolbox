@@ -38,7 +38,7 @@ def commit(repo, name, text, message):
 def push(repo, monkeypatch, branch="refs/heads/work"):
     refs = f"{branch} {git(repo, 'rev-parse', 'HEAD')} {branch} {'0' * 40}\n"
     monkeypatch.setattr("sys.stdin", io.StringIO(refs))
-    return cpw.main(["--push"])
+    return cpw.main(["--push", "origin"])
 
 
 @pytest.mark.parametrize("text,found", [
@@ -63,6 +63,49 @@ def test_push_with_a_private_word(repo, monkeypatch, capsys, name, text, message
     assert place in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("name,data", [
+    ("Acme_Corp_Resume.pdf", b"%PDF\0\1"), ("springfield.md", b""), ("Z\u00fcrich.txt", b"x\n"),
+    ("Zu\u0308rich.txt", b"x\n")], ids=["binary", "empty", "accent", "separate accent"])
+def test_push_with_a_private_file_name(repo, monkeypatch, capsys, name, data):
+    (cpw.HOME / "private-words.txt").write_text("Springfield\nAcme Corp\nZ\u00fcrich\n", encoding="utf-8")
+    (repo / name).write_bytes(data)
+    commit(repo, "b.txt", "x\n", "Second")
+    assert push(repo, monkeypatch) == 1
+    assert "file name in " in capsys.readouterr().err
+
+
+def test_a_rename_to_a_private_name_is_found_and_its_removal_is_not(repo, monkeypatch):
+    git(repo, "mv", "a.txt", "springfield.txt")
+    git(repo, "commit", "-qm", "Second")
+    assert push(repo, monkeypatch) == 1
+    git(repo, "push", "-q", "origin", "HEAD:main")
+    git(repo, "mv", "springfield.txt", "a.txt")
+    git(repo, "commit", "-qm", "Third")
+    assert push(repo, monkeypatch) == 0
+
+
+@pytest.mark.parametrize("data", [b"%PDF\0 Springfield", b"++ Springfield/x\n", b"one\x0cSpringfield\n"],
+                         ids=["binary", "plus signs", "form feed"])
+def test_push_with_a_private_word_in_odd_content(repo, monkeypatch, data):
+    (repo / "c.bin").write_bytes(data)
+    commit(repo, "b.txt", "x\n", "Second")
+    assert push(repo, monkeypatch) == 1
+
+
+def test_a_commit_on_another_remote_is_still_new(repo, monkeypatch, tmp_path):
+    subprocess.run(["git", "init", "-q", "--bare", str(tmp_path / "backup.git")], check=True)
+    git(repo, "remote", "add", "backup", str(tmp_path / "backup.git"))
+    commit(repo, "b.txt", "Springfield\n", "Second")
+    git(repo, "push", "-q", "backup", "HEAD:main")
+    assert push(repo, monkeypatch) == 1
+
+
+def test_word_list_with_a_byte_order_mark(repo):
+    path = cpw.HOME / "private-words.txt"
+    path.write_text("Springfield\n", encoding="utf-8-sig")
+    assert cpw.load_words(path) == ["Springfield"]
+
+
 def test_a_later_commit_does_not_hide_a_word(repo, monkeypatch):
     commit(repo, "b.txt", "Springfield\n", "Second")
     commit(repo, "b.txt", "city\n", "Third")
@@ -72,7 +115,7 @@ def test_a_later_commit_does_not_hide_a_word(repo, monkeypatch):
 def test_branch_name_and_deleted_branch(repo, monkeypatch):
     assert push(repo, monkeypatch, "refs/heads/springfield") == 1
     monkeypatch.setattr("sys.stdin", io.StringIO(f"(delete) {'0' * 40} refs/heads/old {'1' * 40}\n"))
-    assert cpw.main(["--push"]) == 0
+    assert cpw.main(["--push", "origin"]) == 0
 
 
 def test_all_files(repo, capsys):
@@ -80,6 +123,12 @@ def test_all_files(repo, capsys):
     commit(repo, "b.txt", "one\nSpringfield\n", "Second")
     assert cpw.main(["--all"]) == 1
     assert "b.txt:2: Springfield" in capsys.readouterr().err
+
+
+def test_no_list_stops_a_push(repo, monkeypatch, capsys):
+    (cpw.HOME / "private-words.txt").write_text("# no words yet\n")
+    assert push(repo, monkeypatch) == 1
+    assert "then push again" in capsys.readouterr().err
 
 
 def test_no_list_checks_nothing(repo, capsys):

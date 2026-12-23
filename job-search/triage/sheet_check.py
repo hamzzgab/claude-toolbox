@@ -32,6 +32,7 @@ NEEDS = {"Triage": {"Date found", "Decision", "Company", "Role", "Verdict", "Key
          "Runs": {"Run id", "Claimed", "State"}}
 MAX_AGE = dt.timedelta(minutes=30)
 HOLD, RENEW = dt.timedelta(minutes=10), dt.timedelta(minutes=8)
+SKEW = dt.timedelta(minutes=2)  # The clocks of two computers can differ by this much
 
 
 def stop(why):
@@ -138,22 +139,28 @@ def seen(tabs, now, out):
 # ---------- lock ----------
 
 def lock(runs, run_id, now):
-    """The holder is the topmost open row that is less than 10 minutes old."""
+    """The holder is the topmost open row that is less than 10 minutes old.
+
+    A time in the future is wrong, and it would keep the lock until that time comes. Such a row never holds the
+    lock. That is safe, because its own run gets CLAIM AGAIN here and does not write.
+    """
     claims = []
     for r in runs:
         if r.get("State") == "open":
             try:
                 claims.append((r["Run id"], now - dt.datetime.fromisoformat(r["Claimed"])))
-            except (KeyError, ValueError):
+            except (KeyError, TypeError, ValueError):
                 stop(f"Runs row {r['row']} is open, but its Claimed time is not valid. Ask the user")
     mine = dict(claims).get(run_id)
     if mine is None:
         stop(f"no open row for {run_id} in the newest read of Runs. Read Runs!A1:F5000 again")
-    holder = next((c for c in claims if c[1] < HOLD), None)
+    if mine < -SKEW:
+        return f"CLAIM AGAIN: your claim is in the future. Now is {now:%Y-%m-%dT%H:%M:%S}"
     if mine >= RENEW:
         return f"CLAIM AGAIN: your claim is {mine.seconds // 60} minutes old"
-    if holder[0] != run_id:
-        return f"WAIT: {holder[0]} has the lock"
+    holder = next(i for i, age in claims if -SKEW <= age < HOLD)
+    if holder != run_id:
+        return f"WAIT: {holder} has the lock"
     return f"HOLD: your turn. Now is {now:%Y-%m-%dT%H:%M:%S}"
 
 

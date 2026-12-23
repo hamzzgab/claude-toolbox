@@ -122,6 +122,9 @@ def runs(*claims):
     ([("a", "2030-01-31T09:20:00", "open"), ("me", "2030-01-31T09:29:30", "open")], "HOLD"),  # a is 10 minutes old
     ([("me", "2030-01-31T09:29:30", "open"), ("b", "2030-01-31T09:29:00", "open")], "HOLD"),  # the top row wins
     ([("me", "2030-01-31T09:22:00", "open")], "CLAIM AGAIN: your claim is 8 minutes old"),
+    ([("a", "2030-01-31T11:00:00", "open"), ("me", "2030-01-31T09:29:30", "open")], "HOLD"),  # a cannot be right
+    ([("a", "2030-01-31T09:31:30", "open"), ("me", "2030-01-31T09:29:30", "open")], "WAIT"),  # its clock is ahead
+    ([("me", "2030-01-31T11:00:00", "open")], "CLAIM AGAIN: your claim is in the future"),
 ])
 def test_lock(run, claims, answer):
     assert run(runs(*claims), "--run-id", "me", command="lock").startswith(answer)
@@ -132,5 +135,7 @@ def test_lock_stops_when_it_cannot_judge(run):
         run(runs(("me", "2030-01-31T09:29:00", "done")), "--run-id", "me", command="lock")
     with pytest.raises(SystemExit, match="row 2 is open"):
         run(runs(("a", "today", "open")), "--run-id", "me", command="lock")
+    with pytest.raises(SystemExit, match="row 2 is open"):
+        run(runs(("a", "2030-01-31T09:29:00Z", "open")), "--run-id", "me", command="lock")
     with pytest.raises(SystemExit):
         run(runs(), command="lock")

@@ -398,10 +398,13 @@ def norm(part):
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]", "-", (part or "").lower())).strip("-")
 
 
+COMPANY_FORM = r"^the-|(-(inc|ltd|llc|gmbh|corp|corporation|co|company|limited))+$"
+
+
 def parse_key(k):
     parts = (k or "").split("|")
     co = norm(parts[0]) if parts else ""
-    return {"co": re.sub(r"^the-|-(inc|ltd|llc|gmbh)$", "", co), "title": norm(parts[1]) if len(parts) > 1 else "",
+    return {"co": re.sub(COMPANY_FORM, "", co), "title": norm(parts[1]) if len(parts) > 1 else "",
             "id": norm(parts[2]) if len(parts) > 2 else ""}
 
 

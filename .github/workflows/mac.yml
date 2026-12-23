@@ -2,6 +2,9 @@ name: mac tests
 
 # Not on each merge: a free Mac on GitHub can take more than 10 minutes, and the tests take 5 seconds.
 on:
+  push:  # Test this file when it changes
+    branches: [main]
+    paths: [.github/workflows/mac.yml]
   schedule:
     - cron: "17 6 * * 1"  # Monday, 06:17 UTC
   workflow_dispatch:

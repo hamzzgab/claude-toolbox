@@ -71,7 +71,7 @@ A list of the user's real work, with a source for each number. It keeps `profile
 
 ## Step 6: Gmail (Email part)
 1. Create the labels `Jobs/Updates`, `Jobs/Applied`, `Jobs/Interview`, `Jobs/Rejected` and `Jobs/Offer` with `create_label` (skip those that exist).
-2. The connector cannot create filters. Give the user the exact filter to create in Gmail (Settings, Filters and Blocked Addresses, Create a new filter) with a search such as `("your application" OR "thank you for applying" OR "unfortunately" OR "interview" OR from:greenhouse.io OR from:lever.co OR from:myworkday.com)` and the action "Apply the label: Jobs/Updates". Do not tick "Skip the Inbox".
+2. The connector cannot create filters. Give the user the exact filter to create in Gmail (Settings, Filters and Blocked Addresses, Create a new filter) with a search such as `("your application" OR "thank you for applying" OR from:greenhouse.io OR from:lever.co OR from:myworkday.com)` and the action "Apply the label: Jobs/Updates". Do not tick "Skip the Inbox".
 
 ## Step 7: Study (optional)
 Only if chosen. Ask: target interview types (coding, SQL, system design, behavioural), which practice sites they have (LeetCode, NeetCode, others), hours a week, days off, interview dates, and the companies. Create the Study Tracker Sheet from `~/job-search/docs/study-tracker-layout.md` the same way as Step 5, put its id in `settings.yaml` as `sheets.study_tracker.id`, and write `~/job-search/study/study-plan.md` from `study-plan.example.md` using the answers.

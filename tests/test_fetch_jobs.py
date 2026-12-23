@@ -15,6 +15,8 @@ import fetch_jobs as fj
 
 TODAY = fj.TODAY.isoformat()
 
+NOTHING_SEEN = {"ids": set(), "posts": []}
+
 
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch):
@@ -119,7 +121,7 @@ def test_workday_uses_long_waits_for_the_job_list_only(monkeypatch, cfg):
                                  "locationsText": "Springfield"}]} if data else {}
 
     monkeypatch.setattr(fj, "http", fake)
-    fj.workday({"tenant": "t", "wd": "wd1", "site": "s", "company": "T"}, cfg, 3)
+    fj.workday({"tenant": "t", "wd": "wd1", "site": "s", "company": "T"}, cfg, NOTHING_SEEN, 3)
     assert seen == [True, False]
 
 
@@ -258,7 +260,7 @@ def test_workday_uses_the_configured_search_text(monkeypatch, cfg):
                                    "jobReqId": "R1", "jobDescription": "Body"}}
 
     monkeypatch.setattr(fj, "http", fake)
-    [j] = fj.workday(WD, {**cfg, "workday_search_text": "engineer springfield"}, 3)
+    [j] = fj.workday(WD, {**cfg, "workday_search_text": "engineer springfield"}, NOTHING_SEEN, 3)
     assert sent == ["engineer springfield"]
     assert j["url"] in fj.WORKDAY_API and not j["needs_fetch"]
 
@@ -270,8 +272,23 @@ def test_workday_keeps_an_unread_ad_and_drops_other_places(monkeypatch, cfg):
         raise RuntimeError("HTTP 429")
 
     monkeypatch.setattr(fj, "http", fake)
-    [j] = fj.workday(WD, cfg, 3)
+    [j] = fj.workday(WD, cfg, NOTHING_SEEN, 3)
     assert j["needs_fetch"] and j["id"] == "R1"
+
+
+def test_workday_does_not_open_a_seen_ad(monkeypatch, tmp_path, cfg):
+    opened = []
+
+    def fake(url, data=None, **k):
+        if data is not None:
+            return {"jobPostings": [workday_ad(), workday_ad(externalPath="/job/Engineer_R2-1"),
+                                    workday_ad(externalPath="/job/Engineer_R3")]}
+        opened.append(url.rsplit("_", 1)[-1])
+        return {"jobPostingInfo": {"location": "Springfield", "jobReqId": "R3", "jobDescription": "Body"}}
+
+    monkeypatch.setattr(fj, "http", fake)
+    [j] = fj.workday(WD, cfg, fj.load_seen(seen_file(tmp_path, ["acme|engineer|R1", "acme|engineer|R2"])), 3)
+    assert opened == ["R3"] and j["id"] == "R3"
 
 
 CARD = ('<li><div data-entity-urn="urn:li:jobPosting:{id}"><h3 class="base-search-card__title">{title}</h3>'
@@ -295,7 +312,7 @@ def test_linkedin_stops_at_the_ad_limit(monkeypatch, cfg):
     cfg["linkedin"]["max_ads"] = 1
     cards = "".join(CARD.format(id=i, title=f"Engineer {i}", place="Springfield") for i in range(3))
     monkeypatch.setattr(fj, "http_text", lambda url: cards if "/search?" in url else "")
-    [j] = fj.linkedin(cfg, {"ids": set(), "posts": []}, 3)
+    [j] = fj.linkedin(cfg, NOTHING_SEEN, 3)
     assert j["needs_fetch"]
 
 
@@ -304,7 +321,7 @@ def test_linkedin_block_is_reported_as_partial(monkeypatch, cfg):
         raise http_error(429)
 
     monkeypatch.setattr(fj, "http_text", blocked)
-    assert fj.linkedin(cfg, {"ids": set(), "posts": []}, 3) == []
+    assert fj.linkedin(cfg, NOTHING_SEEN, 3) == []
     assert fj.NOTES["linkedin"].startswith("partial")
 
 
@@ -439,7 +456,7 @@ def test_is_seen(tmp_path, old, new, dupe):
 
 
 def test_load_seen_without_a_file(tmp_path):
-    assert fj.load_seen(tmp_path / "missing.json") == {"ids": set(), "posts": []}
+    assert fj.load_seen(tmp_path / "missing.json") == NOTHING_SEEN
 
 
 # ---------- main ----------
@@ -469,7 +486,7 @@ def test_main_names_failed_sources_and_retries_workday(monkeypatch, tmp_path, cf
     cfg["workday"] = [WD, {**WD, "tenant": "globex"}, {**WD, "tenant": "initech"}]
     tries = {}
 
-    def fake_workday(w, c, days):
+    def fake_workday(w, c, seen, days):
         n = tries[w["tenant"]] = tries.get(w["tenant"], 0) + 1
         if w["tenant"] == "globex" or (w["tenant"] == "acme" and n == 1):
             raise RuntimeError("HTTP 429")

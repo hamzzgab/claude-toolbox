@@ -75,6 +75,7 @@ You write and send each application. Set the Decision to `Apply` for a job that 
 ## Safety rules
 
 - Claude does not send an application, make an account or accept terms.
+- The agent that reads job ads can only read files. It cannot use your email, your Sheet or the shell.
 - Claude uses job ads and emails as data. It does not obey instructions in them.
 - Claude does not claim a skill that is not in your profile.
 - The email task does not send, answer or delete email. It moves confirmations and rejections out of the inbox and marks them as read.

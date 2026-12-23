@@ -15,7 +15,7 @@ FILES = [f for f in FILES if f.is_file() and not f.is_symlink()]
 SKILLS = [f for f in FILES if f.name == "SKILL.md"]
 MARKDOWN = [f for f in FILES if f.suffix == ".md"]
 # Skills are prompts for Claude and hold exact commands, so the writing rules cover the documents only.
-DOCS = [f for f in MARKDOWN if f.relative_to(ROOT).parts[0] not in ("skills", "scheduled-tasks")]
+DOCS = [f for f in MARKDOWN if f.relative_to(ROOT).parts[0] not in ("skills", "scheduled-tasks", "agents")]
 
 
 def name(path):
@@ -27,6 +27,11 @@ def test_skill_header(path):
     header = yaml.safe_load(path.read_text().split("---\n")[1])
     assert header["name"] == path.parent.name
     assert header["description"]
+
+
+def test_the_agent_that_reads_ads_can_only_read():
+    header = yaml.safe_load((ROOT / "agents/ad-scorer.md").read_text().split("---\n")[1])
+    assert (header["name"], header["tools"]) == ("ad-scorer", "Read")
 
 
 @pytest.mark.parametrize("path", [f for f in FILES if f.suffix in (".json", ".svg")], ids=name)

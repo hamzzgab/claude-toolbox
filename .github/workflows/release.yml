@@ -1,0 +1,31 @@
+name: release
+
+# Each merge makes its own version. The title of the pull request sets the number. See AGENTS.md.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write  # To make the tag and the release
+  pull-requests: read
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          title=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0].title // ""')
+          last=$(gh release list -R "$REPO" --limit 1 --json tagName --jq '.[0].tagName // ""')
+          tag=$(python3 scripts/release.py next "$last" "$title")
+          echo "Title: $title. Last: ${last:-none}. Next: ${tag:-no release}." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$tag" ]; then
+            gh release create "$tag" -R "$REPO" --target "$SHA" --title "$tag" --generate-notes
+          fi

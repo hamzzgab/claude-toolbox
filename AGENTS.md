@@ -60,7 +60,7 @@ This repository finds jobs, sorts job email and helps with study. The `mods` fol
 1. Make a branch. You cannot push to `main`.
 2. Make the change and add a test for it.
 3. Run the checks.
-4. Open a pull request. The `tests` check must pass before you merge.
+4. Open a pull request with a title in the correct style. The `tests` check must pass before you merge.
 
 ```bash
 python3 -m venv .venv
@@ -75,6 +75,20 @@ The tests do not use the network. `pytest` fails if the coverage is less than 90
 `check_functions.py` fails if a function has more than 50 lines or a CRAP score of more than 30. If a function fails, divide it or add tests. Do not increase the limits.
 
 The scripts must work with Python 3.9.
+
+## Titles and versions
+
+Write each pull request title as `type: what changes`, for example `fix: keep ads that have no date`. A check fails if the style is wrong.
+
+| Type | Use it for | New version |
+|---|---|---|
+| `feat` | A new function | 1.2.3 becomes 1.3.0 |
+| `fix`, `perf` | A correction, or faster code | 1.2.3 becomes 1.2.4 |
+| `docs`, `refactor`, `test`, `ci`, `chore` | All other changes | None |
+
+Put `!` after the type if users must change their files or settings, for example `feat!:`. Then 1.2.3 becomes 2.0.0.
+
+After a merge, `release.yml` makes the tag and the GitHub release. Do not make them yourself.
 
 ## Job triage
 

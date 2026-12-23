@@ -1,6 +1,6 @@
 name: release
 
-# Each merge makes its own version. The title of the pull request sets the number. See AGENTS.md.
+# The titles of the pull requests since the last version set the next number. See AGENTS.md.
 on:
   push:
     branches: [main]
@@ -21,11 +21,19 @@ jobs:
       SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # All commits and tags
+      # GitHub can cancel a waiting run if merges are close together. So this reads all merges since the last tag.
       - run: |
-          title=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0].title // ""')
-          last=$(gh release list -R "$REPO" --limit 1 --json tagName --jq '.[0].tagName // ""')
-          tag=$(python3 scripts/release.py next "$last" "$title")
-          echo "Title: $title. Last: ${last:-none}. Next: ${tag:-no release}." | tee -a "$GITHUB_STEP_SUMMARY"
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          git rev-list --first-parent "${last:+$last..}HEAD" > commits.txt
+          while read -r sha; do
+            title=$(gh api "repos/$REPO/commits/$sha/pulls" --jq '.[0].title // ""')
+            echo "${title:-$(git log -1 --format=%s "$sha")}"
+          done < commits.txt > titles.txt
+          tag=$(python3 scripts/release.py next "$last" < titles.txt)
+          { echo "Last: ${last:-none}. Next: ${tag:-no release}. Merges since the last version:"
+            sed 's/^/- /' titles.txt; } | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -n "$tag" ]; then
             gh release create "$tag" -R "$REPO" --target "$SHA" --title "$tag" --generate-notes
           fi

@@ -77,10 +77,27 @@ def commit_lines(commit):
     for line in diff.split("\n"):
         if line.startswith(("diff --git ", "@@ ")):
             header = line.startswith("diff")
+            yield f"{name} in {short}", ""  # The next line does not follow the last one
         elif header and line.startswith("+++ "):
             name = line[4:].split("/", 1)[-1]
         elif not header and line.startswith("+"):
             yield f"{name} in {short}", line[1:]
+
+
+def matches(find, lines):
+    """(place, word) for each private word, also if its parts are at the end of one line and the start of the next."""
+    last_file = last = ""
+    for place, line in lines:
+        file = re.sub(r":\d+$", "", place)
+        before = last if file == last_file else ""
+        # UTF-16 has a NUL beside each English letter. Keep the first form too: a NUL can also divide two words.
+        for clean in (lambda t: t, lambda t: t.replace("\0", "")):
+            start, end = clean(plain(before)), clean(plain(line))
+            yield from ((place, m.group(0)) for m in find.finditer(end))
+            both = start + "\n" + end.lstrip(" \t>#*/|")  # The signs that start a line of a quote or a comment
+            yield from ((place, " ".join(m.group(0).split())) for m in find.finditer(both)
+                        if m.start() < len(start) < m.end())
+        last_file, last = file, line
 
 
 def main(args):
@@ -96,7 +113,7 @@ def main(args):
         return 1
     find = pattern(words)
     lines = tracked_lines() if args == ["--all"] else pushed_commits(sys.stdin.read(), args[1])
-    hits = [f"  {place}: {m.group(0)}" for place, text in lines for m in find.finditer(plain(text))]
+    hits = [f"  {place}: {word}" for place, word in matches(find, lines)]
     if hits:
         print("Private words found:", *dict.fromkeys(hits), sep="\n", file=sys.stderr)
         print("Remove them from each commit that has them. A later commit does not hide them.", file=sys.stderr)

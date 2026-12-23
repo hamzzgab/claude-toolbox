@@ -92,6 +92,25 @@ def test_push_with_a_private_word_in_odd_content(repo, monkeypatch, data):
     assert push(repo, monkeypatch) == 1
 
 
+@pytest.mark.parametrize("data,found", [
+    ("x\nin Springfield\n".encode("utf-16"), 1), ("Acme Corp\n".encode("utf-16-be"), 1),
+    (b"x\0Springfield\n", 1),  # a NUL between two words
+    (b"I work at Acme\nCorp in town\n", 1), (b"# at Acme\r\n# Corp\r\n", 1), ("Acme\nCorp\n".encode("utf-16"), 1),
+    (b"Acme\n\nCorp\n", 0), (b"Acme\nCorporal\n", 0)])
+def test_utf16_and_names_on_two_lines(repo, monkeypatch, data, found):
+    (repo / "c.txt").write_bytes(data)
+    commit(repo, "b.txt", "x\n", "Second")
+    assert push(repo, monkeypatch) == found
+    assert cpw.main(["--all"]) == found
+
+
+def test_two_new_lines_that_are_not_together(repo, monkeypatch):
+    commit(repo, "b.txt", "1\n2\n3\n", "Second")
+    git(repo, "push", "-q", "origin", "HEAD:main")
+    commit(repo, "b.txt", "1 Acme\n2\nCorp 3\n", "Third")
+    assert push(repo, monkeypatch) == 0
+
+
 def test_a_commit_on_another_remote_is_still_new(repo, monkeypatch, tmp_path):
     subprocess.run(["git", "init", "-q", "--bare", str(tmp_path / "backup.git")], check=True)
     git(repo, "remote", "add", "backup", str(tmp_path / "backup.git"))

@@ -9,6 +9,7 @@ People copy these files to their computers. The setup skill does this for them.
 | In this repository | On the computer of the user |
 |---|---|
 | `skills/<name>/` | `~/.claude/skills/<name>/` |
+| `agents/<name>.md` | `~/.claude/agents/<name>.md` |
 | `scheduled-tasks/<name>/SKILL.md` | A scheduled task in the Claude app |
 | `job-search/triage/*.py` | `~/job-search/triage/` |
 | `job-search/triage/sources.example.json` | `~/job-search/sources.json` |
@@ -108,6 +109,8 @@ After a merge, and only if the tests pass on `main`, the `release` job reads the
 - `fetch_jobs.py` must have a `--seen` file that is less than 30 minutes old.
 - `fetch_jobs.py` drops an ad if its id is in the `--seen` file, or if its company and full title are.
 - Two different ids from the job board of one company are two ads. A 10-digit id counts as a LinkedIn id.
+- The `ad-scorer` agent reads the ads, because strangers write them. Its only tool is `Read`. Do not give it more tools.
+- `ads.py` gives it the ads and checks the form of its answers. The session that writes to the Sheet does not see the ad text.
 - `sheet_check.py` does the exact checks on the tracker: the list of seen jobs and the write lock. It does not use a model.
 - It reads the results of `get_values` from the transcript of the session. The format of that file is not documented and can change.
 - If it cannot read a tab, it stops and Claude does the step by hand. Do not remove the manual rules from the skill.

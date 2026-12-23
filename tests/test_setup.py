@@ -30,6 +30,10 @@ def test_every_skill_is_installed(home):
     assert {p.parent.name for p in home.glob(".claude/skills/*/SKILL.md")} == expected
 
 
+def test_every_agent_is_installed(home):
+    assert {p.name for p in home.glob(".claude/agents/*.md")} == {p.name for p in ROOT.glob("agents/*.md")}
+
+
 @pytest.mark.parametrize("file", [
     "profile.yaml", "search.yaml", "settings.yaml", "sources.json", "research/work-inventory.md",
     "study/study-plan.md", "docs/sheet-layout.md", "docs/study-tracker-layout.md", "tools/read_projects.py"])

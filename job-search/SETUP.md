@@ -55,7 +55,7 @@ A commit shows that you did the work. It does not show the result. You must conf
 Run these commands in the folder of this repository.
 
 ```bash
-mkdir -p ~/job-search/{triage/state,triage/logs,research,study,tools,docs} ~/.claude/skills
+mkdir -p ~/job-search/{triage/state,triage/logs,research,study,tools,docs} ~/.claude/{skills,agents}
 cp job-search/triage/*.py ~/job-search/triage/
 cp job-search/triage/sources.example.json ~/job-search/sources.json
 cp job-search/tools/*.py ~/job-search/tools/
@@ -66,6 +66,7 @@ cp job-search/templates/settings.example.yaml ~/job-search/settings.yaml
 cp job-search/templates/work-inventory.example.md ~/job-search/research/work-inventory.md
 cp job-search/templates/study-plan.example.md ~/job-search/study/study-plan.md
 cp -R skills/* ~/.claude/skills/
+cp agents/*.md ~/.claude/agents/
 ```
 
 **Caution:** These commands replace files that have the same names.

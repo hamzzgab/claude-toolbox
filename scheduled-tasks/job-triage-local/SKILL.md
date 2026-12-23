@@ -12,7 +12,7 @@ First, before anything else: read `Runs!A1:F5000` in the tracker Sheet (the id i
 Then follow the skill:
 - Step 0: write seen.json from the Sheet with `sheet_check.py seen`.
 - Step 2: run in the background `caffeinate -i python3 ~/job-search/triage/fetch_jobs.py --days 3 --sources <sources, with commas> --seen ~/job-search/triage/state/seen.json` (on Linux or Windows leave out `caffeinate -i`). If LinkedIn is FAILED or partial and Claude in Chrome is available, use the skill's Chrome fallback through one cheaper-model subagent.
-- Steps 3 and 4: gate and score strictly, using the daily limits in `search.yaml`. They count across all runs.
+- Steps 3 and 4: let the `ad-scorer` agent read and score the ads, as "Who reads the ads" says. Be strict, and use the daily limits in `search.yaml`. They count across all runs.
 - Write lock, then Step 1 and Step 5. Skip Step 6 if this run has `gmail: false`.
 - Release the lock with Result starting `ok` (every `must_work` source was read by the script or by Chrome, even if it had no new ads) or `failed: <reason>`, then the rows added.
 

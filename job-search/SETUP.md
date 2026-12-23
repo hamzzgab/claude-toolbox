@@ -9,6 +9,7 @@ The setup skill does most of this work. Do the manual steps only if you do not w
 | Claude Code desktop app | All skills and scheduled tasks | Yes |
 | Google Sheets connector | The trackers | Yes |
 | Python 3.9 or later | The scripts | Yes |
+| Git | To clone this repository and to read your projects | Yes |
 | Google Drive connector | To make the Sheets | For the setup skill only |
 | Gmail connector | The email task | For email only |
 | Claude in Chrome | LinkedIn, if it blocks the script | No |
@@ -82,7 +83,7 @@ Replace each `<placeholder>` in the files that you copied. If you do not want a 
 
 Start with `profile.yaml` and `search.yaml`, because all scores come from them. Put a tool in `never_claim` if you cannot answer questions about it. Do not change the names of the fields.
 
-In `sources.json`, get the `geo_id` from LinkedIn. Search for jobs in your area, then copy the number after `geoId=` in the address bar.
+In `sources.json`, get the `geo_id` from LinkedIn. Only the Chrome method for LinkedIn uses it. Search for jobs in your area, then copy the number after `geoId=` in the address bar.
 
 ### 3. Test the script
 
@@ -104,6 +105,8 @@ Make the Application Tracker from [sheet-layout.md](sheet-layout.md). If you wan
 2. Make a filter that finds your job email, for example `"your application" OR "thank you for applying" OR from:greenhouse.io`.
 3. Set the filter to apply the label `Jobs/Updates`.
 4. Do not select "Skip the Inbox".
+
+Do not put single words such as "interview" in the filter, because they also find other email.
 
 ### 6. Make the scheduled tasks
 

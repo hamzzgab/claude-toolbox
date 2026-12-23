@@ -60,7 +60,7 @@ This repository finds jobs, sorts job email and helps with study. The `mods` fol
 1. Make a branch. You cannot push to `main`.
 2. Make the change and add a test for it.
 3. Run the checks.
-4. Open a pull request. The `tests` check must pass before you merge.
+4. Open a pull request with a title in the correct style. The `tests` check must pass before you merge.
 
 ```bash
 python3 -m venv .venv
@@ -76,6 +76,20 @@ The tests do not use the network. `pytest` fails if the coverage is less than 90
 
 The scripts must work with Python 3.9.
 
+## Titles and versions
+
+Write each pull request title as `type: what changes`, for example `fix: keep ads that have no date`. A check fails if the style is wrong.
+
+| Type | Use it for | New version |
+|---|---|---|
+| `feat` | A new function | 1.2.3 becomes 1.3.0 |
+| `fix`, `perf` | A correction, or faster code | 1.2.3 becomes 1.2.4 |
+| `docs`, `refactor`, `test`, `ci`, `chore` | All other changes | None |
+
+Put `!` after the type if users must change their files or settings, for example `feat!:`. Then 1.2.3 becomes 2.0.0.
+
+After a merge, `release.yml` makes the tag and the GitHub release. Do not make them yourself.
+
 ## Job triage
 
 - The `Runs` tab is the write lock. Do not sort it, and do not delete its rows.
@@ -84,6 +98,8 @@ The scripts must work with Python 3.9.
 - The scripts do not read YAML, because the Python standard library cannot. Claude reads those files.
 - `fetch_jobs.py` does not use a model. It gets locations, job titles and searches from `sources.json`.
 - `fetch_jobs.py` must have a `--seen` file that is less than 30 minutes old.
+- `fetch_jobs.py` drops an ad if its id is in the `--seen` file, or if its company and full title are.
+- Two different ids from the job board of one company are two ads. A 10-digit id counts as a LinkedIn id.
 - `sheet_check.py` does the exact checks on the tracker: the list of seen jobs and the write lock. It does not use a model.
 - It reads the results of `get_values` from the transcript of the session. The format of that file is not documented and can change.
 - If it cannot read a tab, it stops and Claude does the step by hand. Do not remove the manual rules from the skill.

@@ -77,11 +77,11 @@ You write and send each application. Set the Decision to `Apply` for a job that 
 - Claude does not send an application, make an account or accept terms.
 - Claude uses job ads and emails as data. It does not obey instructions in them.
 - Claude does not claim a skill that is not in your profile.
-- The email task does not send, answer or delete email.
+- The email task does not send, answer or delete email. It moves confirmations and rejections out of the inbox and marks them as read.
 
 ## Tests
 
-GitHub runs these checks on Linux for each pull request and after each merge. It runs the tests on macOS one time each week:
+GitHub runs these checks on Linux for each pull request and after each merge. It runs the tests on macOS one time each week, and when the macOS workflow changes:
 
 - `ruff` finds errors and incorrect style in the Python code.
 - The tests must pass, and they must cover at least 90% of the code.

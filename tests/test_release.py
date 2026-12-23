@@ -2,8 +2,10 @@
 import io
 
 import pytest
+import yaml
 
 import release
+from conftest import ROOT
 
 
 @pytest.mark.parametrize("title,code", [
@@ -27,6 +29,11 @@ def test_next(last, title, tag, capsys, monkeypatch):
     out, err = capsys.readouterr()
     assert out.strip() == tag
     assert ("::warning::" in err) is ("no style" in title)
+
+
+def test_the_release_job_runs_although_the_title_job_is_skipped():
+    rule = yaml.safe_load((ROOT / ".github/workflows/tests.yml").read_text())["jobs"]["release"]["if"]
+    assert "always()" in rule and "needs.tests.result == 'success'" in rule
 
 
 def test_wrong_arguments():

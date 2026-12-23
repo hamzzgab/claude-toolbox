@@ -79,17 +79,9 @@ You write and send each application. Set the Decision to `Apply` for a job that 
 - Claude does not claim a skill that is not in your profile.
 - The email task does not send, answer or delete email. It moves confirmations and rejections out of the inbox and marks them as read.
 
-## Tests
+## Change this repository
 
-GitHub runs these checks on Linux for each pull request and after each merge. It runs the tests on macOS one time each week, and when the macOS workflow changes:
-
-- `ruff` finds errors and incorrect style in the Python code.
-- The tests must pass, and they must cover at least 90% of the code.
-- A function can have a maximum of 50 lines.
-- A function can have a maximum CRAP score of 30. Complex code with few tests gets a high score.
-- The commands in the setup guide must work in an empty home folder.
-
-[AGENTS.md](AGENTS.md) tells you how to run the checks.
+[AGENTS.md](AGENTS.md) gives the rules and the checks.
 
 ## License
 

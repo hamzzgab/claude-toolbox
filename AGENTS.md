@@ -70,7 +70,11 @@ python3 -m venv .venv
 .venv/bin/python scripts/check_functions.py coverage.json
 ```
 
+GitHub runs these checks on Linux for each pull request and after each merge. It runs the tests on macOS one time each week, and when the macOS workflow changes.
+
 If a pull request changes only documents, GitHub runs only the document checks on one machine.
+
+One test runs the commands of the setup guide in an empty home folder.
 
 The tests do not use the network. `pytest` fails if the coverage is less than 90%, and it writes `coverage.json`.
 
@@ -90,7 +94,7 @@ Write each pull request title as `type: what changes`, for example `fix: keep ad
 
 Put `!` after the type if users must change their files or settings, for example `feat!:`. Then 1.2.3 becomes 2.0.0.
 
-After a merge, `release.yml` makes the tag and the GitHub release. Do not make them yourself.
+After a merge, and only if the tests pass on `main`, the `release` job reads the titles of all merges since the last version. The largest change sets the number. Then it makes the tag and the GitHub release. Do not make them yourself.
 
 ## Job triage
 
